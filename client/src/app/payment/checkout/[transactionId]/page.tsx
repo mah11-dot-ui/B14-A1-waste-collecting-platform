@@ -10,7 +10,7 @@ import { Alert, Skeleton } from "@/components/ui";
 import { Logo } from "@/components/brand";
 
 interface SessionData {
-  payment: { transactionId: string; amount: number; status: string; method: string; createdAt: string };
+  payment: { transactionId: string; amount: number; status: string; method: string; provider?: string; gatewayUrl?: string; createdAt: string };
   request: { _id: string; requestNumber: string; finalFee: number; status: string } | null;
   customer: { name: string } | null;
 }
@@ -36,6 +36,8 @@ function CheckoutContent() {
       .then((data) => {
         setSession(data);
         if (data.payment.status === "PAID") setOutcome("PAID");
+        else if (data.payment.status === "FAILED") setOutcome("FAILED");
+        else if (data.payment.status === "CANCELLED") setOutcome("CANCELLED");
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Payment session not found."))
       .finally(() => setLoading(false));
@@ -56,6 +58,8 @@ function CheckoutContent() {
       setBusy(false);
     }
   }
+
+  const isSsl = session?.payment.provider === "SSLCOMMERZ";
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f3f1e8]">
@@ -100,7 +104,11 @@ function CheckoutContent() {
                   <h1 className="mt-4 font-display text-2xl font-bold text-ink">{outcome === "CANCELLED" ? "Payment cancelled" : "Payment failed"}</h1>
                   <p className="mt-1.5 text-sm text-muted">No money was taken and your request was not marked paid. You can retry any time.</p>
                   <div className="mt-6 flex flex-wrap justify-center gap-2.5">
-                    <button onClick={() => setOutcome(null)} className="inline-flex h-10 items-center rounded-full bg-forest px-5 text-xs font-semibold text-cream hover:bg-moss">Try again</button>
+                    {isSsl && session.request ? (
+                      <Link href={`/dashboard/requests/${session.request._id}`} className="inline-flex h-10 items-center rounded-full bg-forest px-5 text-xs font-semibold text-cream hover:bg-moss">Try again</Link>
+                    ) : (
+                      <button onClick={() => setOutcome(null)} className="inline-flex h-10 items-center rounded-full bg-forest px-5 text-xs font-semibold text-cream hover:bg-moss">Try again</button>
+                    )}
                     <Link href="/dashboard/requests" className="inline-flex h-10 items-center rounded-full border border-forest/25 px-5 text-xs font-semibold text-forest hover:bg-forest/5">Back to requests</Link>
                   </div>
                 </>
@@ -119,6 +127,18 @@ function CheckoutContent() {
               <div className="px-6 py-5">
                 {error && <Alert variant="error" className="mb-4">{error}</Alert>}
 
+                {isSsl ? (
+                  <div className="rounded-2xl border border-dashed border-moss/40 bg-lime-soft/30 p-4 text-[11px] leading-relaxed text-forest">
+                    <p className="flex items-center gap-1.5 font-bold"><ShieldCheck className="h-3.5 w-3.5" /> SSLCommerz secure checkout</p>
+                    <p className="mt-1">You will complete this payment on SSLCommerz (cards, bKash, Nagad, bank and more). The request is marked paid only after the server verifies SSLCommerz&apos;s response.</p>
+                    {session.payment.gatewayUrl ? (
+                      <a href={session.payment.gatewayUrl} className="mt-3 inline-flex h-10 items-center rounded-full bg-forest px-5 text-xs font-semibold text-cream hover:bg-moss">Continue to SSLCommerz</a>
+                    ) : (
+                      <Link href="/dashboard/requests" className="mt-3 inline-flex h-10 items-center rounded-full bg-forest px-5 text-xs font-semibold text-cream hover:bg-moss">Back to my requests</Link>
+                    )}
+                  </div>
+                ) : (
+                  <>
                 <p className="text-xs font-bold uppercase tracking-wide text-muted">Choose payment method</p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {METHODS.map((m) => (
@@ -146,6 +166,8 @@ function CheckoutContent() {
                     <button onClick={() => act("fail")} disabled={busy} className="h-10 flex-1 rounded-full border border-rose-200 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50">Simulate failure</button>
                   </div>
                 </div>
+                  </>
+                )}
 
                 <div className="mt-5 flex items-center justify-center gap-4 border-t border-line pt-4 text-[10px] font-medium text-muted">
                   <span className="flex items-center gap-1"><Lock className="h-3 w-3" /> Server-verified</span>

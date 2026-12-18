@@ -4,6 +4,7 @@ const Payment = require('../models/Payment');
 const CollectionRequest = require('../models/CollectionRequest');
 const { requireAuth } = require('../middleware/auth');
 const { asyncHandler, assertObjectId, notify, parsePagination, paginated } = require('../utils/helpers');
+const sslcommerz = require('../services/sslcommerz');
 
 const router = express.Router();
 
@@ -15,6 +16,76 @@ const PAYMENT_SECRET = process.env.PAYMENT_SECRET || 'eco-collect-demo-gateway-s
  */
 function signPayment({ transactionId, amount, requestId }) {
   return crypto.createHmac('sha256', PAYMENT_SECRET).update(`${transactionId}|${amount}|${requestId}`).digest('hex');
+}
+
+/** First client URL (CLIENT_URL can hold a comma-separated list). */
+const clientUrl = () => (process.env.CLIENT_URL || 'http://localhost:3000').split(',')[0].trim();
+
+/** Public base URL of this API, used for SSLCommerz callbacks. */
+const serverUrl = () => (process.env.SERVER_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/+$/, '');
+
+const useSslCommerz = () => String(process.env.PAYMENT_PROVIDER || 'demo').toLowerCase() === 'sslcommerz';
+
+/**
+ * Marks a PENDING payment as PAID and syncs the collection request + notifications.
+ * The atomic filter guarantees the same transaction can never be processed twice.
+ * Returns the paid payment, or null when it was already processed.
+ */
+async function markPaymentPaid(payment, method) {
+  const paid = await Payment.findOneAndUpdate(
+    { _id: payment._id, status: 'PENDING' },
+    { status: 'PAID', paidAt: new Date(), verifiedAt: new Date(), method: method || payment.method },
+    { new: true }
+  );
+  if (!paid) return null;
+
+  const request = await CollectionRequest.findById(paid.request);
+  if (!request) return paid;
+
+  if (request.paymentStatus !== 'PAID') {
+    request.paymentStatus = 'PAID';
+    if (request.status === 'AWAITING_PAYMENT') request.status = 'PAID';
+    request.paidAt = new Date();
+    await request.save();
+  }
+
+  // Any other pending session for this request is now void.
+  await Payment.updateMany(
+    { request: request._id, _id: { $ne: paid._id }, status: 'PENDING' },
+    { status: 'CANCELLED' }
+  );
+
+  await notify(request.customer, {
+    title: 'Payment successful',
+    message: `Payment of ৳${paid.amount} for request ${request.requestNumber} was confirmed.`,
+    type: 'PAYMENT',
+    link: `/dashboard/requests/${request._id}`,
+  });
+  if (request.assignedOperator) {
+    await notify(request.assignedOperator, {
+      title: 'Payment received',
+      message: `Request ${request.requestNumber} was paid. You can now record recycling.`,
+      type: 'PAYMENT',
+      link: `/operator/requests/${request._id}`,
+    });
+  }
+  return paid;
+}
+
+/** Marks a pending payment as FAILED/CANCELLED and releases the request payment status. */
+async function settlePayment(payment, status) {
+  const updated = await Payment.findOneAndUpdate(
+    { _id: payment._id, status: 'PENDING' },
+    { status },
+    { new: true }
+  );
+  if (updated) {
+    await CollectionRequest.updateOne(
+      { _id: payment.request, paymentStatus: 'PENDING' },
+      { paymentStatus: status === 'CANCELLED' ? 'UNPAID' : 'FAILED' }
+    );
+  }
+  return updated;
 }
 
 const publicPayment = (p) => ({
@@ -60,17 +131,44 @@ router.post(
 
     const transactionId = `TXN-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
     const amount = request.finalFee || 0;
+    const provider = useSslCommerz() ? 'SSLCOMMERZ' : 'DEMO';
     const payment = await Payment.create({
       request: request._id,
       customer: req.user._id,
       transactionId,
       amount,
-      provider: 'DEMO',
+      provider,
       sessionToken: signPayment({ transactionId, amount, requestId: request._id.toString() }),
     });
 
     request.paymentStatus = 'PENDING';
     await request.save();
+
+    if (provider === 'SSLCOMMERZ') {
+      if (!sslcommerz.isConfigured()) {
+        await settlePayment(payment, 'FAILED');
+        return res.status(503).json({ message: 'SSLCommerz is not configured. Add SSLCOMMERZ_STORE_ID and SSLCOMMERZ_STORE_PASSWORD to the server environment.' });
+      }
+      try {
+        const session = await sslcommerz.createSession({
+          amount,
+          transactionId,
+          customer: { name: req.user.name, email: req.user.email, phone: req.user.phone },
+          productName: `Waste collection ${request.requestNumber}`,
+          callbackBase: serverUrl(),
+        });
+        payment.gatewayUrl = session.gatewayPageUrl;
+        await payment.save();
+        return res.status(201).json({
+          message: 'SSLCommerz session created.',
+          payment: publicPayment(payment),
+          checkoutUrl: session.gatewayPageUrl,
+        });
+      } catch (err) {
+        await settlePayment(payment, 'FAILED');
+        return res.status(502).json({ message: err.message || 'SSLCommerz session could not be created.' });
+      }
+    }
 
     res.status(201).json({
       message: 'Payment session created.',
@@ -97,6 +195,8 @@ router.get(
         amount: payment.amount,
         status: payment.status,
         method: payment.method,
+        provider: payment.provider,
+        gatewayUrl: payment.status === 'PENDING' ? payment.gatewayUrl : undefined,
         createdAt: payment.createdAt,
       },
       request: payment.request,
@@ -117,6 +217,9 @@ router.post(
     const { action = 'pay', method } = req.body || {};
     const payment = await Payment.findOne({ transactionId: req.params.transactionId }).select('+sessionToken');
     if (!payment) return res.status(404).json({ message: 'Payment session not found.' });
+    if (payment.provider === 'SSLCOMMERZ') {
+      return res.status(400).json({ message: 'This payment is handled by SSLCommerz. Complete it on the gateway.' });
+    }
 
     if (payment.status === 'PAID') {
       return res.json({ message: 'This payment has already been processed.', status: 'PAID' });
@@ -149,46 +252,8 @@ router.post(
       return res.json({ message: 'Payment failed. You can retry anytime.', status: 'FAILED' });
     }
 
-    // Atomic transition so the same transaction can never be processed twice.
-    const paid = await Payment.findOneAndUpdate(
-      { _id: payment._id, status: 'PENDING' },
-      { status: 'PAID', paidAt: new Date(), verifiedAt: new Date(), method: method || payment.method },
-      { new: true }
-    );
+    const paid = await markPaymentPaid(payment, method);
     if (!paid) return res.json({ message: 'This payment has already been processed.', status: 'PAID' });
-
-    const request = await CollectionRequest.findById(paid.request);
-    if (!request) return res.status(404).json({ message: 'Collection request not found.' });
-
-    if (request.paymentStatus === 'PAID') {
-      return res.json({ message: 'This request is already paid.', status: 'PAID' });
-    }
-
-    request.paymentStatus = 'PAID';
-    if (request.status === 'AWAITING_PAYMENT') request.status = 'PAID';
-    request.paidAt = new Date();
-    await request.save();
-
-    // Any other pending session for this request is now void.
-    await Payment.updateMany(
-      { request: request._id, _id: { $ne: paid._id }, status: 'PENDING' },
-      { status: 'CANCELLED' }
-    );
-
-    await notify(request.customer, {
-      title: 'Payment successful',
-      message: `Payment of ৳${paid.amount} for request ${request.requestNumber} was confirmed.`,
-      type: 'PAYMENT',
-      link: `/dashboard/requests/${request._id}`,
-    });
-    if (request.assignedOperator) {
-      await notify(request.assignedOperator, {
-        title: 'Payment received',
-        message: `Request ${request.requestNumber} was paid. You can now record recycling.`,
-        type: 'PAYMENT',
-        link: `/operator/requests/${request._id}`,
-      });
-    }
 
     res.json({ message: 'Payment verified and confirmed.', status: 'PAID', payment: publicPayment(paid) });
   })
@@ -243,5 +308,51 @@ router.get(
     res.json({ payment: publicPayment(payment) });
   })
 );
+
+/**
+ * SSLCommerz callbacks. The gateway redirects the customer's browser here
+ * (success/fail/cancel) and also calls the IPN endpoint server-to-server.
+ * Nothing from the callback is trusted directly: the val_id is validated with
+ * SSLCommerz and the amount/currency/transaction are matched to our record.
+ */
+async function handleSslCommerzCallback(req, res, { redirect = true } = {}) {
+  const body = req.body || {};
+  const transactionId = body.tran_id;
+  let outcome = 'failed';
+  const payment = transactionId ? await Payment.findOne({ transactionId }) : null;
+
+  if (payment) {
+    if (payment.status === 'PAID') {
+      outcome = 'success';
+    } else if (payment.status === 'PENDING' && body.val_id) {
+      try {
+        const validation = await sslcommerz.validatePayment(body.val_id);
+        const valid =
+          validation.status === 'VALID' &&
+          validation.tran_id === payment.transactionId &&
+          Number(validation.amount) === payment.amount &&
+          (validation.currency || 'BDT') === 'BDT';
+        if (valid) {
+          await markPaymentPaid(payment, validation.card_type || 'SSLCommerz');
+          outcome = 'success';
+        } else {
+          await settlePayment(payment, 'FAILED');
+        }
+      } catch (err) {
+        console.error('SSLCommerz validation error:', err.message);
+      }
+    } else if (payment.status === 'PENDING') {
+      await settlePayment(payment, body.status === 'CANCELLED' ? 'CANCELLED' : 'FAILED');
+    }
+  }
+
+  if (!redirect) return res.status(200).json({ received: true, outcome });
+  return res.redirect(`${clientUrl()}/payment/checkout/${transactionId || ''}`);
+}
+
+router.post('/sslcommerz/success', asyncHandler((req, res) => handleSslCommerzCallback(req, res)));
+router.post('/sslcommerz/fail', asyncHandler((req, res) => handleSslCommerzCallback(req, res)));
+router.post('/sslcommerz/cancel', asyncHandler((req, res) => handleSslCommerzCallback(req, res)));
+router.post('/sslcommerz/ipn', asyncHandler((req, res) => handleSslCommerzCallback(req, res, { redirect: false })));
 
 module.exports = router;

@@ -10,6 +10,7 @@ const paymentSchema = new mongoose.Schema(
     method: { type: String, default: 'Card' },
     status: { type: String, enum: ['PENDING', 'PAID', 'FAILED', 'CANCELLED'], default: 'PENDING', index: true },
     sessionToken: { type: String, required: true, select: false },
+    gatewayUrl: { type: String },
     verifiedAt: { type: Date },
     paidAt: { type: Date },
   },

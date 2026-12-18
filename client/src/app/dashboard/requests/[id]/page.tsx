@@ -67,7 +67,9 @@ export default function RequestDetailPage() {
     setActionError("");
     try {
       const result = await api<{ checkoutUrl: string }>(`/api/payments/checkout/${data.request._id}`, { method: "POST", auth: true });
-      router.push(result.checkoutUrl);
+      // External gateways (SSLCommerz) must leave the app; internal demo checkout uses the router.
+      if (/^https?:\/\//i.test(result.checkoutUrl)) window.location.href = result.checkoutUrl;
+      else router.push(result.checkoutUrl);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Could not start the payment.");
       setPaying(false);
