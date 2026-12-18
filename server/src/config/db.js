@@ -34,7 +34,11 @@ async function connectOnce() {
     console.log('🧪 Using embedded MongoDB (no MONGODB_URI configured)');
   }
 
-  await mongoose.connect(uri, { dbName: 'ecocollect' });
+  await mongoose.connect(uri, {
+    dbName: 'ecocollect',
+    serverSelectionTimeoutMS: 8000,
+    connectTimeoutMS: 8000,
+  });
   console.log(`✅ MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`);
 }
 

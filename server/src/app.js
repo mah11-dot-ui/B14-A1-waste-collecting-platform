@@ -2,6 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
+const { connectDB } = require('./config/db');
 
 const authRoutes = require('./routes/auth');
 const categoryRoutes = require('./routes/categories');
@@ -16,6 +17,19 @@ const aiRoutes = require('./routes/ai');
 const uploadRoutes = require('./routes/upload');
 
 const app = express();
+
+// Connect lazily per request: works for long-running servers and for
+// serverless functions (the connection is cached between invocations).
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error('Database connection failed:', err.message);
+    err.status = 503;
+    next(err);
+  }
+});
 
 app.use(
   cors({
