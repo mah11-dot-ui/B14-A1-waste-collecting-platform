@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" role="img" aria-labelledby="awarenessTitle">
+  <title id="awarenessTitle">Circular economy illustration</title>
+  <defs>
+    <linearGradient id="globeGradient" x1="400" y1="170" x2="400" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1c6b50" />
+      <stop offset="1" stop-color="#0f3d2e" />
+    </linearGradient>
+    <pattern id="awarenessDots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#0f3d2e" opacity="0.08" />
+    </pattern>
+    <filter id="awarenessShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0f3d2e" flood-opacity="0.15" />
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="#f7f5ee" />
+  <rect width="800" height="600" fill="url(#awarenessDots)" />
+  <circle cx="400" cy="300" r="230" fill="#e6f2c0" />
+  <circle cx="400" cy="300" r="230" stroke="#0f3d2e" stroke-opacity="0.12" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round" />
+
+  <!-- Globe -->
+  <g filter="url(#awarenessShadow)">
+    <circle cx="400" cy="300" r="142" fill="url(#globeGradient)" />
+  </g>
+  <path d="M318 236C344 214 386 214 404 236C420 256 414 284 392 294C370 304 342 296 328 278C316 262 306 248 318 236Z" fill="#c8e86b" opacity="0.9" />
+  <path d="M430 330C456 318 484 328 490 350C496 372 480 392 456 396C434 400 414 388 410 368C406 350 414 338 430 330Z" fill="#c8e86b" opacity="0.75" />
+  <path d="M352 350C366 342 382 348 386 360C390 372 380 384 366 386C352 388 340 380 338 368C336 358 342 354 352 350Z" fill="#c8e86b" opacity="0.6" />
+  <path d="M338 292C362 306 390 330 398 360" stroke="#f7f5ee" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Leaves -->
+  <path d="M400 442C400 380 430 330 500 300C500 370 470 420 400 442Z" fill="#2f8a63" />
+  <path d="M400 442C400 394 380 356 330 336C330 392 354 426 400 442Z" fill="#1c6b50" />
+  <path d="M400 442C420 400 448 372 490 356" stroke="#c8e86b" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" />
+  <path d="M400 442C382 410 362 390 334 378" stroke="#c8e86b" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Orbiting icons -->
+  <g filter="url(#awarenessShadow)">
+    <circle cx="180" cy="180" r="44" fill="#fff" />
+  </g>
+  <path d="M180 158L193 180H167L180 158Z" stroke="#0f3d2e" stroke-width="4" stroke-linejoin="round" />
+  <path d="M167 180L159 192L176 196" stroke="#0f3d2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M193 180L201 192L184 198" stroke="#2f8a63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+  <g filter="url(#awarenessShadow)">
+    <circle cx="636" cy="220" r="38" fill="#c8e86b" />
+  </g>
+  <path d="M636 202C648 212 648 228 636 238C624 228 624 212 636 202Z" fill="#0f3d2e" />
+  <path d="M636 206V234" stroke="#c8e86b" stroke-width="2" stroke-linecap="round" />
+
+  <g filter="url(#awarenessShadow)">
+    <circle cx="210" cy="440" r="32" fill="#fff" />
+  </g>
+  <path d="M198 452C198 436 208 424 224 422C224 438 214 450 198 452Z" fill="#2f8a63" />
+  <path d="M198 452C206 444 212 438 220 432" stroke="#0f3d2e" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Sparkles -->
+  <path d="M590 430L596 446L612 452L596 458L590 474L584 458L568 452L584 446L590 430Z" fill="#dd7a4f" />
+  <path d="M640 120L643 128L651 131L643 134L640 142L637 134L629 131L637 128L640 120Z" fill="#2f8a63" />
+  <circle cx="300" cy="120" r="6" fill="#dd7a4f" />
+  <circle cx="700" cy="330" r="5" fill="#0f3d2e" opacity="0.3" />
+  <circle cx="130" cy="320" r="7" fill="#c8e86b" />
+  <circle cx="520" cy="500" r="5" fill="#2f8a63" />
+</svg>

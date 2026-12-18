@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.mongo-data/
+uploads/*
+!uploads/categories/
+npm-debug.log*
+*.tsbuildinfo

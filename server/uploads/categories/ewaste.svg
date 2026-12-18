@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none" role="img" aria-label="Electronic waste">
+  <rect width="400" height="300" fill="#f7f5ee" />
+  <circle cx="200" cy="150" r="118" fill="#e6f2c0" />
+  <circle cx="306" cy="94" r="14" fill="#2f8a63" opacity="0.35" />
+  <circle cx="94" cy="206" r="10" fill="#dd7a4f" opacity="0.4" />
+  <rect x="132" y="106" width="136" height="92" rx="8" fill="#0f3d2e" />
+  <rect x="142" y="116" width="116" height="72" rx="4" fill="#c8e86b" opacity="0.25" />
+  <path d="M154 132H196" stroke="#c8e86b" stroke-width="4" stroke-linecap="round" />
+  <path d="M154 144H214" stroke="#c8e86b" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round" />
+  <path d="M154 156H182" stroke="#c8e86b" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round" />
+  <circle cx="238" cy="166" r="10" stroke="#c8e86b" stroke-width="3" />
+  <path d="M170 198H230L240 216H160L170 198Z" fill="#0f3d2e" />
+  <rect x="178" y="200" width="44" height="5" rx="2.5" fill="#c8e86b" opacity="0.6" />
+  <path d="M268 76V64C268 56 262 50 254 50H246" stroke="#0f3d2e" stroke-width="5" stroke-linecap="round" />
+  <rect x="266" y="76" width="14" height="18" rx="4" fill="#0f3d2e" />
+  <path d="M273 94V104" stroke="#0f3d2e" stroke-width="5" stroke-linecap="round" />
+  <path d="M276 100L282 112" stroke="#2f8a63" stroke-width="5" stroke-linecap="round" />
+  <path d="M270 100L264 112" stroke="#2f8a63" stroke-width="5" stroke-linecap="round" />
+</svg>

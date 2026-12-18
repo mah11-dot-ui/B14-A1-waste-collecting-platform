@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" fill="none" role="img" aria-labelledby="heroTitle">
+  <title id="heroTitle">Waste sorting and recycling illustration</title>
+  <defs>
+    <linearGradient id="leafGradient" x1="470" y1="150" x2="520" y2="600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1c6b50" />
+      <stop offset="1" stop-color="#0f3d2e" />
+    </linearGradient>
+    <linearGradient id="blobGradient" x1="250" y1="120" x2="760" y2="640" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e6f2c0" />
+      <stop offset="1" stop-color="#d6e8c3" />
+    </linearGradient>
+    <pattern id="dotGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#0f3d2e" opacity="0.10" />
+    </pattern>
+    <filter id="softShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0f3d2e" flood-opacity="0.16" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="720" fill="#f7f5ee" />
+  <rect width="900" height="720" fill="url(#dotGrid)" />
+
+  <!-- Soft organic blobs -->
+  <path d="M470 80C640 60 800 190 790 380C781 560 660 668 470 655C280 642 140 540 135 365C130 195 290 101 470 80Z" fill="url(#blobGradient)" />
+  <path d="M610 180C710 180 790 260 780 360C770 460 700 520 600 510C500 500 450 430 460 330C470 240 520 180 610 180Z" fill="#c8e86b" opacity="0.35" />
+
+  <!-- Dashed orbit -->
+  <circle cx="478" cy="368" r="262" stroke="#0f3d2e" stroke-opacity="0.20" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round" />
+
+  <!-- Big leaf -->
+  <g transform="rotate(-8 478 368)">
+    <path
+      d="M478 150C622 178 703 320 652 470C613 586 486 637 384 578C272 513 272 368 350 268C385 223 432 184 478 150Z"
+      fill="url(#leafGradient)"
+    />
+    <path d="M474 168C466 300 450 436 406 570" stroke="#c8e86b" stroke-width="7" stroke-linecap="round" />
+    <path d="M466 246C512 256 560 280 598 316" stroke="#c8e86b" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round" />
+    <path d="M452 320C506 330 556 352 596 388" stroke="#c8e86b" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round" />
+    <path d="M438 396C488 404 532 424 566 456" stroke="#c8e86b" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round" />
+    <path d="M424 470C464 478 498 494 524 520" stroke="#c8e86b" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round" />
+    <path d="M396 260C376 304 354 330 322 348" stroke="#c8e86b" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" />
+    <path d="M380 340C360 380 336 404 306 420" stroke="#c8e86b" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" />
+    <path d="M370 416C352 450 330 470 304 482" stroke="#c8e86b" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <!-- Recycling badge -->
+  <g filter="url(#softShadow)">
+    <circle cx="648" cy="520" r="62" fill="#fff" />
+  </g>
+  <circle cx="648" cy="520" r="62" stroke="#0f3d2e" stroke-opacity="0.08" />
+  <path d="M648 492L668 528H628L648 492Z" fill="#0f3d2e" />
+  <path d="M628 528L616 548L646 553" stroke="#0f3d2e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M668 528L680 548L652 558" stroke="#2f8a63" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="648" cy="520" r="6" fill="#c8e86b" />
+
+  <!-- Waste bins -->
+  <g filter="url(#softShadow)">
+    <rect x="126" y="466" width="84" height="20" rx="10" fill="#0f3d2e" />
+    <rect x="152" y="456" width="32" height="12" rx="6" fill="#0f3d2e" />
+    <rect x="134" y="486" width="68" height="122" rx="14" fill="#0f3d2e" />
+    <path d="M158 522L178 558H138L158 522Z" stroke="#c8e86b" stroke-width="4" stroke-linejoin="round" />
+    <path d="M138 558L130 572L150 576" stroke="#c8e86b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M178 558L186 572L166 578" stroke="#c8e86b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+    <rect x="214" y="508" width="70" height="17" rx="8.5" fill="#2f8a63" />
+    <rect x="235" y="499" width="28" height="11" rx="5.5" fill="#2f8a63" />
+    <rect x="221" y="525" width="56" height="92" rx="12" fill="#2f8a63" />
+
+    <rect x="296" y="540" width="58" height="15" rx="7.5" fill="#c8e86b" />
+    <rect x="313" y="532" width="24" height="10" rx="5" fill="#c8e86b" />
+    <rect x="302" y="555" width="46" height="68" rx="10" fill="#c8e86b" />
+  </g>
+  <path d="M334 644C334 620 344 604 358 594" stroke="#2f8a63" stroke-width="3" stroke-linecap="round" />
+  <path d="M334 644C348 630 362 628 374 632" stroke="#2f8a63" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Orbiting icon: bottle -->
+  <g filter="url(#softShadow)">
+    <circle cx="238" cy="170" r="40" fill="#fff" />
+  </g>
+  <rect x="230" y="176" width="18" height="30" rx="5" fill="#0f3d2e" />
+  <rect x="234" y="160" width="10" height="14" rx="3" fill="#0f3d2e" />
+  <rect x="232" y="152" width="14" height="7" rx="3" fill="#c8e86b" />
+  <path d="M231 186H247" stroke="#c8e86b" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Orbiting icon: can -->
+  <g filter="url(#softShadow)">
+    <circle cx="716" cy="232" r="34" fill="#c8e86b" />
+  </g>
+  <ellipse cx="716" cy="220" rx="12" ry="5" fill="#0f3d2e" />
+  <path d="M704 220V246C704 249 709 252 716 252C723 252 728 249 728 246V220" fill="#0f3d2e" />
+  <path d="M707 232H725" stroke="#c8e86b" stroke-width="3" stroke-linecap="round" />
+  <path d="M707 240H725" stroke="#c8e86b" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Orbiting icon: newspaper -->
+  <g filter="url(#softShadow)">
+    <circle cx="176" cy="424" r="30" fill="#fff" />
+  </g>
+  <rect x="164" y="412" width="24" height="24" rx="3" fill="#0f3d2e" />
+  <path d="M169 418H183" stroke="#f7f5ee" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M169 424H183" stroke="#f7f5ee" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M169 430H178" stroke="#c8e86b" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Sparkles and dots -->
+  <path d="M748 402L754 418L770 424L754 430L748 446L742 430L726 424L742 418L748 402Z" fill="#dd7a4f" />
+  <path d="M300 92L304 102L314 106L304 110L300 120L296 110L286 106L296 102L300 92Z" fill="#2f8a63" />
+  <path d="M800 120L803 128L811 131L803 134L800 142L797 134L789 131L797 128L800 120Z" fill="#c8e86b" />
+  <circle cx="122" cy="300" r="6" fill="#dd7a4f" />
+  <circle cx="844" cy="340" r="5" fill="#2f8a63" />
+  <circle cx="760" cy="600" r="7" fill="#c8e86b" />
+  <circle cx="220" cy="640" r="5" fill="#0f3d2e" opacity="0.25" />
+  <circle cx="690" cy="120" r="4" fill="#dd7a4f" />
+
+  <!-- Little wave -->
+  <path d="M0 690C80 676 150 702 230 690C310 678 380 700 460 690C540 680 610 702 690 690C770 678 840 700 900 688V720H0V690Z" fill="#e6f2c0" opacity="0.7" />
+</svg>

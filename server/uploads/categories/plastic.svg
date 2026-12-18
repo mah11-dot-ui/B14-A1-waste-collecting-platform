@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none" role="img" aria-label="Plastic waste">
+  <rect width="400" height="300" fill="#f7f5ee" />
+  <circle cx="200" cy="150" r="118" fill="#e6f2c0" />
+  <circle cx="304" cy="82" r="26" fill="#c8e86b" opacity="0.6" />
+  <circle cx="96" cy="216" r="14" fill="#dd7a4f" opacity="0.35" />
+  <rect x="170" y="128" width="60" height="112" rx="18" fill="#0f3d2e" />
+  <path d="M180 128C180 112 188 104 200 104C212 104 220 112 220 128" fill="#0f3d2e" />
+  <rect x="188" y="86" width="24" height="24" rx="6" fill="#0f3d2e" />
+  <rect x="184" y="78" width="32" height="12" rx="5" fill="#c8e86b" />
+  <rect x="178" y="160" width="44" height="34" rx="7" fill="#c8e86b" />
+  <path d="M186 172H214" stroke="#0f3d2e" stroke-width="3" stroke-linecap="round" />
+  <path d="M186 180H208" stroke="#0f3d2e" stroke-width="3" stroke-linecap="round" />
+  <path d="M182 216H218" stroke="#f7f5ee" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round" />
+  <circle cx="128" cy="120" r="8" fill="#2f8a63" opacity="0.5" />
+  <circle cx="272" cy="196" r="10" fill="#2f8a63" opacity="0.4" />
+</svg>

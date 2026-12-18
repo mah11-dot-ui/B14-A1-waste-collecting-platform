@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none" role="img" aria-label="Paper waste">
+  <rect width="400" height="300" fill="#f7f5ee" />
+  <circle cx="200" cy="150" r="118" fill="#e6f2c0" />
+  <circle cx="310" cy="210" r="18" fill="#dd7a4f" opacity="0.3" />
+  <circle cx="92" cy="92" r="12" fill="#2f8a63" opacity="0.4" />
+  <rect x="132" y="96" width="120" height="140" rx="8" fill="#d6e3c4" transform="rotate(-8 192 166)" />
+  <rect x="146" y="90" width="120" height="140" rx="8" fill="#c8e86b" transform="rotate(4 206 160)" />
+  <rect x="140" y="86" width="120" height="140" rx="8" fill="#0f3d2e" />
+  <path d="M158 112H242" stroke="#f7f5ee" stroke-width="5" stroke-linecap="round" />
+  <path d="M158 128H226" stroke="#c8e86b" stroke-width="5" stroke-linecap="round" />
+  <path d="M158 144H242" stroke="#f7f5ee" stroke-opacity="0.4" stroke-width="4" stroke-linecap="round" />
+  <path d="M158 158H232" stroke="#f7f5ee" stroke-opacity="0.4" stroke-width="4" stroke-linecap="round" />
+  <path d="M158 172H242" stroke="#f7f5ee" stroke-opacity="0.4" stroke-width="4" stroke-linecap="round" />
+  <path d="M158 186H210" stroke="#c8e86b" stroke-width="4" stroke-linecap="round" />
+</svg>

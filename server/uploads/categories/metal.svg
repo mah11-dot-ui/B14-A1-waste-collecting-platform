@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none" role="img" aria-label="Metal waste">
+  <rect width="400" height="300" fill="#f7f5ee" />
+  <circle cx="200" cy="150" r="118" fill="#e6f2c0" />
+  <circle cx="306" cy="206" r="16" fill="#2f8a63" opacity="0.35" />
+  <circle cx="96" cy="100" r="10" fill="#dd7a4f" opacity="0.4" />
+  <g transform="rotate(-10 200 170)">
+    <ellipse cx="200" cy="118" rx="48" ry="14" fill="#0f3d2e" />
+    <path d="M152 118V212C152 220 174 226 200 226C226 226 248 220 248 212V118" fill="#0f3d2e" />
+    <ellipse cx="200" cy="118" rx="30" ry="8" fill="#c8e86b" opacity="0.35" />
+    <rect x="152" y="140" width="96" height="16" fill="#c8e86b" />
+    <rect x="152" y="186" width="96" height="10" fill="#c8e86b" opacity="0.7" />
+    <path d="M182 160H218" stroke="#0f3d2e" stroke-width="4" stroke-linecap="round" />
+  </g>
+  <path d="M120 230C132 220 148 216 162 220" stroke="#2f8a63" stroke-width="3" stroke-linecap="round" />
+  <path d="M290 92L294 102L304 106L294 110L290 120L286 110L276 106L286 102L290 92Z" fill="#dd7a4f" />
+</svg>
