@@ -1,0 +1,7 @@
+# Never upload local runtime data, dependencies or secrets
+.mongo-data
+node_modules
+uploads
+.env
+.env.local
+*.log
