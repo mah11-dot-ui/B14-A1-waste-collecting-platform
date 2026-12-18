@@ -8,3 +8,5 @@ uploads/*
 !uploads/categories/
 npm-debug.log*
 *.tsbuildinfo
+
+.vercel
