@@ -122,7 +122,12 @@ The login page also has one-click demo credential buttons.
 
 ### Payment gateway note
 
-The bundled gateway is a **demo gateway** that mirrors a real integration: sessions are created on the Express server, responses are **verified server-side with an HMAC signature**, duplicate transactions are rejected atomically, and failed/cancelled payments leave the request unpaid so customers can retry. To go live, replace `server/src/routes/payments.js` internals with SSLCommerz or Stripe callbacks - the request/payment state machine already enforces the important rules.
+Two gateways are supported, selected with `PAYMENT_PROVIDER` in `server/.env`:
+
+- **`demo`** (default) - a bundled demo gateway that mirrors a real integration: sessions are created on the Express server, responses are **verified server-side with an HMAC signature**, duplicate transactions are rejected atomically, and failed/cancelled payments leave the request unpaid so customers can retry.
+- **`sslcommerz`** - the real SSLCommerz hosted checkout. Set `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD`, `SSLCOMMERZ_SANDBOX=true|false` and a public `SERVER_URL`. The server creates the session, redirects the customer to the gateway, and validates every callback (`val_id`) with SSLCommerz before a payment is trusted - amount, currency and transaction id are matched against the stored payment, and the same transaction can never be processed twice.
+
+Both providers share the same request/payment state machine, so the rest of the platform is unaffected by the choice.
 
 ### AI assistant
 
