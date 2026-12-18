@@ -1,4 +1,5 @@
 const path = require('path');
+const os = require('os');
 const fs = require('fs');
 const crypto = require('crypto');
 const express = require('express');
@@ -7,8 +8,15 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-const uploadDir = path.join(__dirname, '..', '..', 'uploads');
-fs.mkdirSync(uploadDir, { recursive: true });
+// Serverless platforms (e.g. Vercel) have a read-only project directory; only the OS temp dir is writable.
+const uploadDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'uploads')
+  : path.join(__dirname, '..', '..', 'uploads');
+try {
+  fs.mkdirSync(uploadDir, { recursive: true });
+} catch (err) {
+  console.warn('Uploads directory is not writable:', err.message);
+}
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
