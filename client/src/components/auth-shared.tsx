@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui";
 import { api, dashboardPathFor, setToken } from "@/lib/api";
@@ -19,7 +19,10 @@ declare global {
       accounts: {
         id: {
           initialize: (options: { client_id: string; callback: (response: GoogleCredentialResponse) => void }) => void;
-          prompt: () => void;
+          renderButton: (
+            parent: HTMLElement,
+            options: { type?: string; shape?: string; theme?: string; text?: string; size?: string; logo_alignment?: string; width?: number }
+          ) => void;
         };
       };
     };
@@ -61,12 +64,15 @@ function GoogleIcon() {
 }
 
 /**
- * Google sign-in button. The browser obtains a Google ID token (credential)
- * via Google Identity Services and the backend verifies it.
+ * Google sign-in. When NEXT_PUBLIC_GOOGLE_CLIENT_ID is configured, Google's
+ * official button is rendered and the ID token it returns is verified by the
+ * backend. Without a client ID, the button explains what is missing.
  */
 export function GoogleButton({ onMessage, disabled }: { onMessage: (message: string) => void; disabled?: boolean }) {
   const { setUser } = useAuth();
   const router = useRouter();
+  const buttonRef = useRef<HTMLDivElement>(null);
+  const [renderError, setRenderError] = useState("");
 
   const handleCredential = useCallback(
     async (response: GoogleCredentialResponse) => {
@@ -89,25 +95,44 @@ export function GoogleButton({ onMessage, disabled }: { onMessage: (message: str
     [onMessage, router, setUser]
   );
 
-  async function handleClick() {
-    if (!GOOGLE_CLIENT_ID) {
-      onMessage("Google sign-in is not configured: NEXT_PUBLIC_GOOGLE_CLIENT_ID is missing.");
-      return;
-    }
-    try {
-      await loadGoogleScript();
-      if (!window.google?.accounts?.id) throw new Error("Google sign-in is not available right now.");
-      window.google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleCredential });
-      window.google.accounts.id.prompt();
-    } catch (err) {
-      onMessage(err instanceof Error ? err.message : "Google sign-in is not available right now.");
-    }
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID || disabled) return;
+    let active = true;
+    loadGoogleScript()
+      .then(() => {
+        if (!active || !buttonRef.current || !window.google?.accounts?.id) return;
+        window.google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleCredential });
+        window.google.accounts.id.renderButton(buttonRef.current, {
+          type: "standard",
+          shape: "pill",
+          theme: "outline",
+          text: "continue_with",
+          size: "large",
+          logo_alignment: "left",
+          width: 380,
+        });
+      })
+      .catch((err) => {
+        if (active) setRenderError(err instanceof Error ? err.message : "Google sign-in could not be loaded.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [handleCredential, disabled]);
+
+  if (GOOGLE_CLIENT_ID) {
+    return (
+      <div className="space-y-2">
+        <div ref={buttonRef} className="flex h-11 w-full items-center justify-center overflow-hidden rounded-full" />
+        {renderError && <Alert variant="error">{renderError}</Alert>}
+      </div>
+    );
   }
 
   return (
     <button
       type="button"
-      onClick={handleClick}
+      onClick={() => onMessage("Google sign-in is not configured: NEXT_PUBLIC_GOOGLE_CLIENT_ID is missing.")}
       disabled={disabled}
       className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-line bg-white text-sm font-semibold text-ink transition hover:border-forest/30 hover:bg-forest/[0.03] disabled:opacity-50"
     >
