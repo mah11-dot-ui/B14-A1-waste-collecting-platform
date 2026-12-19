@@ -32,12 +32,17 @@ function isConfigured() {
 }
 
 async function postForm(url, fields) {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams(fields).toString(),
-    signal: AbortSignal.timeout(20000),
-  });
+  let response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(fields).toString(),
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch (err) {
+    throw new Error(`Could not reach SSLCommerz (${(err.cause && err.cause.code) || err.message}). Check this server's network access to sandbox.sslcommerz.com.`);
+  }
   const data = await response.json().catch(() => ({}));
   return { response, data };
 }
@@ -91,7 +96,12 @@ async function validatePayment(valId) {
     `${config.validationUrl}?val_id=${encodeURIComponent(valId)}` +
     `&store_id=${encodeURIComponent(config.storeId)}` +
     `&store_passwd=${encodeURIComponent(config.storePassword)}&format=json`;
-  const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  let response;
+  try {
+    response = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  } catch (err) {
+    throw new Error(`Could not reach SSLCommerz (${(err.cause && err.cause.code) || err.message}).`);
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(`SSLCommerz validation failed (${response.status}).`);
   return data;
