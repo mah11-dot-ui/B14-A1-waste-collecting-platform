@@ -120,6 +120,17 @@ The login page also has one-click demo credential buttons.
 6. **Customer** pays through the checkout page → the server verifies the payment signature → payment `PAID`, request `PAID`.
 7. **Operator** records recyclable / non-recyclable weights per category (must equal the collected weight) and marks the request `COMPLETED`.
 
+### Trying a payment (manual walkthrough)
+
+A request can only be paid once its status is `AWAITING_PAYMENT`:
+
+1. Log in as a demo **Customer** (e.g. `ayesha@example.com` / `Customer@123`).
+2. Seeded data already contains requests in `AWAITING_PAYMENT` - open one from **My Requests** (or drive a fresh request through Admin → Operator first).
+3. Click **Pay Now** on the request details page.
+4. On the checkout page pick a method and press **Pay** (demo gateway), or complete the hosted SSLCommerz checkout when configured.
+
+The request and the payment both become `PAID` only after the server verifies the result.
+
 ### Payment gateway note
 
 Two gateways are supported, selected with `PAYMENT_PROVIDER` in `server/.env`:

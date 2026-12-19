@@ -30,7 +30,7 @@ export default function AdminOperatorsPage() {
 
   async function load() {
     try {
-      const data = await api<{ items: OperatorWithStats[] }>("/api/operators");
+      const data = await api<{ items: OperatorWithStats[] }>("/api/operators", { auth: true });
       setOperators(data.items);
     } catch (err) {
       setMessage({ type: "error", text: err instanceof Error ? err.message : "Could not load operators." });

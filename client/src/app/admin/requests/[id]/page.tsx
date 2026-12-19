@@ -58,9 +58,9 @@ export default function AdminRequestDetailPage() {
 
   useEffect(() => {
     load();
-    api<{ items: (User & { status: string })[] }>("/api/operators")
+    api<{ items: (User & { status: string })[] }>("/api/operators", { auth: true })
       .then((result) => setOperators(result.items.filter((o) => o.status === "ACTIVE")))
-      .catch(() => {});
+      .catch((err) => setMessage({ type: "error", text: err instanceof Error ? err.message : "Could not load operators." }));
   }, [load]);
 
   async function approve() {
