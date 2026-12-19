@@ -89,6 +89,9 @@ router.post(
             })),
             generationConfig: { temperature: 0.7, maxOutputTokens: 600 },
           }),
+          // Never let the Gemini call hang past the platform's function limit:
+          // fall back to the built-in reply instead of timing out the whole request.
+          signal: AbortSignal.timeout(8000),
         }
       );
 
