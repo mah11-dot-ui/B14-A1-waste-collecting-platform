@@ -1,7 +1,53 @@
 "use client";
 
+import { useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui";
-import { api } from "@/lib/api";
+import { api, dashboardPathFor, setToken } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import type { User } from "@/lib/types";
+
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
+interface GoogleCredentialResponse {
+  credential?: string;
+}
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (options: { client_id: string; callback: (response: GoogleCredentialResponse) => void }) => void;
+          prompt: () => void;
+        };
+      };
+    };
+  }
+}
+
+let googleScriptPromise: Promise<void> | null = null;
+
+/** Loads the Google Identity Services script once, on demand. */
+function loadGoogleScript(): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  if (window.google?.accounts?.id) return Promise.resolve();
+  if (!googleScriptPromise) {
+    googleScriptPromise = new Promise<void>((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        googleScriptPromise = null;
+        reject(new Error("Could not load Google sign-in. Check your connection."));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return googleScriptPromise;
+}
 
 function GoogleIcon() {
   return (
@@ -15,13 +61,44 @@ function GoogleIcon() {
 }
 
 /**
- * Google sign-in button. The backend verifies a Google ID token when
- * GOOGLE_CLIENT_ID is configured; otherwise we explain the requirement.
+ * Google sign-in button. The browser obtains a Google ID token (credential)
+ * via Google Identity Services and the backend verifies it.
  */
 export function GoogleButton({ onMessage, disabled }: { onMessage: (message: string) => void; disabled?: boolean }) {
+  const { setUser } = useAuth();
+  const router = useRouter();
+
+  const handleCredential = useCallback(
+    async (response: GoogleCredentialResponse) => {
+      if (!response.credential) {
+        onMessage("Google did not return a credential.");
+        return;
+      }
+      try {
+        const data = await api<{ token: string; user: User }>("/api/auth/google", {
+          method: "POST",
+          body: { credential: response.credential },
+        });
+        setToken(data.token);
+        setUser(data.user);
+        router.push(dashboardPathFor(data.user.role));
+      } catch (err) {
+        onMessage(err instanceof Error ? err.message : "Google sign-in failed. Please try again.");
+      }
+    },
+    [onMessage, router, setUser]
+  );
+
   async function handleClick() {
+    if (!GOOGLE_CLIENT_ID) {
+      onMessage("Google sign-in is not configured: NEXT_PUBLIC_GOOGLE_CLIENT_ID is missing.");
+      return;
+    }
     try {
-      await api("/api/auth/google", { method: "POST", body: {} });
+      await loadGoogleScript();
+      if (!window.google?.accounts?.id) throw new Error("Google sign-in is not available right now.");
+      window.google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleCredential });
+      window.google.accounts.id.prompt();
     } catch (err) {
       onMessage(err instanceof Error ? err.message : "Google sign-in is not available right now.");
     }
