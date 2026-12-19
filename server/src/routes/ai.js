@@ -91,7 +91,7 @@ router.post(
           }),
           // Never let the Gemini call hang past the platform's function limit:
           // fall back to the built-in reply instead of timing out the whole request.
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(4000),
         }
       );
 

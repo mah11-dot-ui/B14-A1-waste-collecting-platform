@@ -18,6 +18,20 @@ const uploadRoutes = require('./routes/upload');
 
 const app = express();
 
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : true,
+    credentials: true,
+  })
+);
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+// Stateless endpoints - mounted before the database middleware so they never
+// wait for a Mongo connection (important on serverless cold starts).
+app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'EcoCollect API', time: new Date().toISOString() }));
+app.use('/api/ai', aiRoutes);
+
 // Connect lazily per request: works for long-running servers and for
 // serverless functions (the connection is cached between invocations).
 app.use(async (req, res, next) => {
@@ -31,15 +45,6 @@ app.use(async (req, res, next) => {
   }
 });
 
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : true,
-    credentials: true,
-  })
-);
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
-
 const uploadsDir = path.join(__dirname, '..', 'uploads');
 try {
   fs.mkdirSync(uploadsDir, { recursive: true });
@@ -48,8 +53,6 @@ try {
   console.warn('Uploads directory is not writable:', err.message);
 }
 app.use('/uploads', express.static(uploadsDir));
-
-app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'EcoCollect API', time: new Date().toISOString() }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
@@ -60,7 +63,6 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/recycling', recyclingRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/stats', statsRoutes);
-app.use('/api/ai', aiRoutes);
 app.use('/api/upload', uploadRoutes);
 
 app.use((req, res) => res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` }));
