@@ -151,7 +151,7 @@ export default function RequestDetailPage() {
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.65fr_1fr]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {/* Waste details */}
           <Panel title="Waste details" description="Estimated vs actually collected weight">
             <div className="overflow-x-auto">
@@ -251,7 +251,7 @@ export default function RequestDetailPage() {
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Panel title="Progress">
             <StatusTimeline request={request} />
           </Panel>

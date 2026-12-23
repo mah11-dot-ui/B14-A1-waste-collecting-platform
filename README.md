@@ -6,6 +6,14 @@ Built with the requirements of *Assignment-10 (CAT-0014)* in mind: three user ro
 
 ![stack](https://img.shields.io/badge/Next.js-16-000) ![stack](https://img.shields.io/badge/Express-4-3c873a) ![stack](https://img.shields.io/badge/MongoDB-Mongoose-13aa52) ![stack](https://img.shields.io/badge/Tailwind-v4-38bdf8)
 
+## 🌐 Live links
+
+| | URL |
+| --- | --- |
+| **Frontend** | https://waste-collecting-platform-client.vercel.app |
+| **Backend API** | https://waste-collecting-platform-server.vercel.app |
+| **GitHub** | https://github.com/mah11-dot-ui/B14-A1-waste-collecting-platform |
+
 ---
 
 ## ✨ Highlights
@@ -85,7 +93,7 @@ npm run dev               # http://localhost:5000
 ```bash
 cd client
 npm install
-# .env.local already contains NEXT_PUBLIC_API_URL=http://localhost:5000
+# create .env.local with NEXT_PUBLIC_API_URL=http://localhost:5000
 npm run dev               # http://localhost:3000
 ```
 
@@ -150,7 +158,7 @@ Both providers share the same request/payment state machine, so the rest of the 
 
 ### Image uploads
 
-`POST /api/upload` stores validated images (JPG/PNG/WEBP/GIF, ≤5 MB) on disk under `server/uploads` and serves them at `/uploads/...`. The storage layer is isolated in `server/src/routes/upload.js` - swap it for Cloudinary by adding your credentials and replacing the multer storage engine.
+`POST /api/upload` stores validated images (JPG/PNG/WEBP/GIF, ≤5 MB) in MongoDB and serves them from `/api/upload/file/:id`, so uploads keep working on serverless hosts with a read-only filesystem. Seeded category illustrations live in `server/uploads/categories` and are served at `/uploads/...`. The storage layer is isolated in `server/src/routes/upload.js` - swap it for Cloudinary by replacing the storage engine if you prefer a dedicated image CDN.
 
 ---
 

@@ -123,6 +123,7 @@ export default function OperatorRequestDetailPage() {
   const { request, recycling } = data;
   const customer = request.customer;
   const processedCount = recycling.filter((r) => r.status === "PROCESSED").length;
+  const processedPercent = request.categories.length ? Math.round((processedCount / request.categories.length) * 100) : 0;
   const canSchedule = request.status === "APPROVED";
   const canCollect = request.status === "SCHEDULED";
   const canConfirmFee = request.status === "COLLECTED";
@@ -153,7 +154,7 @@ export default function OperatorRequestDetailPage() {
       {message && <div className="mt-4"><Alert variant={message.type}>{message.text}</Alert></div>}
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.65fr_1fr]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {/* Action panel */}
           {canSchedule && (
             <Panel title="Step 1 · Confirm pickup schedule" description="Agree a date and time slot with the customer">
@@ -295,7 +296,7 @@ export default function OperatorRequestDetailPage() {
           {canRecycle && (
             <Panel title="Step 4 · Sorting & recycling" description={`${processedCount} of ${request.categories.length} categories processed`}>
               <div className="h-2 overflow-hidden rounded-full bg-cream">
-                <div className="h-full rounded-full bg-moss transition-all" style={{ width: `${(processedCount / request.categories.length) * 100}%` }} />
+                <div className="h-full rounded-full bg-moss transition-all" style={{ width: `${processedPercent}%` }} />
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-muted">Record recyclable and non-recyclable weights for each waste category.</p>
@@ -320,28 +321,30 @@ export default function OperatorRequestDetailPage() {
 
           {/* Waste details */}
           <Panel title="Waste details">
-            <table className="w-full text-left text-[12.5px]">
-              <thead>
-                <tr className="text-[10px] uppercase tracking-wide text-muted">
-                  <th className="pb-2 font-bold">Category</th>
-                  <th className="pb-2 text-right font-bold">Estimated</th>
-                  <th className="pb-2 text-right font-bold">Actual</th>
-                  <th className="pb-2 text-right font-bold">Unit price</th>
-                  <th className="pb-2 text-right font-bold">Final line</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {request.categories.map((item) => (
-                  <tr key={item._id}>
-                    <td className="py-2.5 font-semibold text-ink">{item.name}{item.description && <span className="block text-[10.5px] font-normal text-muted">{item.description}</span>}</td>
-                    <td className="py-2.5 text-right text-muted">{kg(item.estimatedWeight)}</td>
-                    <td className="py-2.5 text-right font-semibold">{item.actualWeight != null ? kg(item.actualWeight) : "—"}</td>
-                    <td className="py-2.5 text-right">{BDT(item.unitPrice)}</td>
-                    <td className="py-2.5 text-right font-semibold">{item.actualWeight != null ? BDT(item.actualWeight * item.unitPrice) : "—"}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[30rem] text-left text-[12.5px]">
+                <thead>
+                  <tr className="text-[10px] uppercase tracking-wide text-muted">
+                    <th className="pb-2 font-bold">Category</th>
+                    <th className="pb-2 text-right font-bold">Estimated</th>
+                    <th className="pb-2 text-right font-bold">Actual</th>
+                    <th className="pb-2 text-right font-bold">Unit price</th>
+                    <th className="pb-2 text-right font-bold">Final line</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {request.categories.map((item) => (
+                    <tr key={item._id}>
+                      <td className="py-2.5 font-semibold text-ink">{item.name}{item.description && <span className="block text-[10.5px] font-normal text-muted">{item.description}</span>}</td>
+                      <td className="py-2.5 text-right text-muted">{kg(item.estimatedWeight)}</td>
+                      <td className="py-2.5 text-right font-semibold">{item.actualWeight != null ? kg(item.actualWeight) : "—"}</td>
+                      <td className="py-2.5 text-right">{BDT(item.unitPrice)}</td>
+                      <td className="py-2.5 text-right font-semibold">{item.actualWeight != null ? BDT(item.actualWeight * item.unitPrice) : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Panel>
 
           {/* Recycling records */}
@@ -364,7 +367,7 @@ export default function OperatorRequestDetailPage() {
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Panel title="Progress"><StatusTimeline request={request} /></Panel>
 
           <Panel title="Customer">

@@ -1,14 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Camera, Mail, Pencil, Phone, Plus, Search, Trash2, Truck, UserCheck, UserX } from "lucide-react";
+import Link from "next/link";
+import { Camera, Eye, Mail, Pencil, Phone, Plus, Search, Trash2, Truck, UserCheck, UserX } from "lucide-react";
 import { api, resolveImage } from "@/lib/api";
-import type { User } from "@/lib/types";
-import { BDT, kg } from "@/lib/utils";
-import { Alert, Button, ConfirmDialog, EmptyState, Field, Input, Modal, Select, Skeleton } from "@/components/ui";
+import type { RequestStatus, User } from "@/lib/types";
+import { BDT, formatDate, kg } from "@/lib/utils";
+import { Alert, Button, ConfirmDialog, EmptyState, Field, Input, Modal, Select, Skeleton, StatusBadge } from "@/components/ui";
 
 interface OperatorWithStats extends User {
   stats: { total: number; completed: number; active: number; collectedWeight: number };
+}
+
+interface OperatorAssignedRequest {
+  _id: string;
+  requestNumber: string;
+  status: RequestStatus;
+  paymentStatus: string;
+  estimatedTotalWeight: number;
+  actualTotalWeight: number;
+  estimatedFee: number;
+  finalFee?: number | null;
+  createdAt: string;
+  customer?: { name: string };
+}
+
+interface OperatorDetail {
+  operator: User;
+  requests: OperatorAssignedRequest[];
 }
 
 const EMPTY_CREATE = { name: "", email: "", phone: "", password: "" };
@@ -27,6 +46,9 @@ export default function AdminOperatorsPage() {
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<OperatorWithStats | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [viewing, setViewing] = useState<OperatorWithStats | null>(null);
+  const [viewData, setViewData] = useState<OperatorDetail | null>(null);
+  const [viewLoading, setViewLoading] = useState(false);
 
   async function load() {
     try {
@@ -55,6 +77,21 @@ export default function AdminOperatorsPage() {
     setEditForm({ name: operator.name, phone: operator.phone, status: operator.status, password: "", avatar: operator.avatar || "" });
     setFormError("");
     setModalOpen(true);
+  }
+
+  async function openView(operator: OperatorWithStats) {
+    setViewing(operator);
+    setViewData(null);
+    setViewLoading(true);
+    try {
+      const data = await api<OperatorDetail>(`/api/operators/${operator.id}`, { auth: true });
+      setViewData(data);
+    } catch (err) {
+      setMessage({ type: "error", text: err instanceof Error ? err.message : "Could not load operator details." });
+      setViewing(null);
+    } finally {
+      setViewLoading(false);
+    }
   }
 
   async function uploadOperatorAvatar(file: File) {
@@ -159,6 +196,7 @@ export default function AdminOperatorsPage() {
                     </div>
                   </div>
                   <div className="flex gap-1">
+                    <button onClick={() => openView(operator)} className="flex h-7 w-7 items-center justify-center rounded-full border border-line text-moss hover:border-moss hover:bg-lime-soft" aria-label="View operator details"><Eye className="h-3 w-3" /></button>
                     <button onClick={() => openEdit(operator)} className="flex h-7 w-7 items-center justify-center rounded-full border border-line text-moss hover:border-moss hover:bg-lime-soft" aria-label="Edit operator"><Pencil className="h-3 w-3" /></button>
                     <button onClick={() => setDeleteTarget(operator)} className="flex h-7 w-7 items-center justify-center rounded-full border border-line text-rose-500 hover:border-rose-300 hover:bg-rose-50" aria-label="Delete operator"><Trash2 className="h-3 w-3" /></button>
                   </div>
@@ -235,6 +273,68 @@ export default function AdminOperatorsPage() {
             </>
           )}
         </form>
+      </Modal>
+
+      {/* Operator details */}
+      <Modal
+        open={Boolean(viewing)}
+        onClose={() => setViewing(null)}
+        title={viewing ? `${viewing.name} · details` : "Operator details"}
+        description="Assigned collection requests and statistics"
+        size="lg"
+      >
+        {viewLoading || !viewData ? (
+          <div className="space-y-2.5">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-14" />)}</div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-cream p-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-forest text-xs font-bold text-lime">
+                  {viewData.operator.avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={resolveImage(viewData.operator.avatar)} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    viewData.operator.name.split(" ").map((p) => p[0]).slice(0, 2).join("")
+                  )}
+                </span>
+                <div className="min-w-0 text-[12px]">
+                  <p className="font-bold text-ink">{viewData.operator.name}</p>
+                  <p className="text-muted">{viewData.operator.email}</p>
+                  <p className="text-muted">{viewData.operator.phone || "No phone"}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div><p className="font-display text-base font-bold text-ink">{viewing?.stats.total}</p><p className="text-[9px] uppercase tracking-wide text-muted">Assigned</p></div>
+                <div><p className="font-display text-base font-bold text-moss">{viewing?.stats.completed}</p><p className="text-[9px] uppercase tracking-wide text-muted">Completed</p></div>
+                <div><p className="font-display text-base font-bold text-clay">{kg(viewing?.stats.collectedWeight)}</p><p className="text-[9px] uppercase tracking-wide text-muted">Collected</p></div>
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Recent assigned requests</p>
+              {viewData.requests.length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-center text-xs text-muted">No requests assigned to this operator yet.</p>
+              ) : (
+                <ul className="divide-y divide-line rounded-2xl border border-line">
+                  {viewData.requests.map((request) => (
+                    <li key={request._id}>
+                      <Link href={`/admin/requests/${request._id}`} onClick={() => setViewing(null)} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition hover:bg-cream/60">
+                        <div className="min-w-0">
+                          <p className="text-[12px] font-bold text-ink">{request.requestNumber}</p>
+                          <p className="text-[10.5px] text-muted">{request.customer?.name || "Customer"} · {formatDate(request.createdAt)} · {kg(request.actualTotalWeight || request.estimatedTotalWeight)}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-semibold text-ink">{BDT(request.finalFee ?? request.estimatedFee)}</span>
+                          <StatusBadge status={request.status} />
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
       </Modal>
 
       <ConfirmDialog

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ArrowLeft, BadgeCheck, Banknote, Building2, CheckCircle2, CreditCard, Lock, ShieldCheck, Smartphone, XCircle } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Banknote, Building2, Check, CheckCircle2, ChevronRight, CreditCard, Lock, ShieldCheck, Smartphone, XCircle } from "lucide-react";
 import { api } from "@/lib/api";
 import { BDT, formatDate } from "@/lib/utils";
 import { Alert, Skeleton } from "@/components/ui";
@@ -49,6 +49,7 @@ function CheckoutContent() {
     try {
       await api(`/api/payments/verify/${params.transactionId}`, {
         method: "POST",
+        auth: true,
         body: { action, method },
       });
       setOutcome(action === "pay" ? "PAID" : action === "cancel" ? "CANCELLED" : "FAILED");
@@ -63,10 +64,54 @@ function CheckoutContent() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f3f1e8]">
-      <header className="border-b border-line bg-cream">
-        <div className="container-x flex h-[4.5rem] items-center justify-between">
-          <Logo />
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-muted"><Lock className="h-3.5 w-3.5 text-moss" /> Secure checkout</span>
+      <header className="sticky top-0 z-40 border-b border-line/80 bg-cream/85 shadow-[0_12px_35px_-32px_rgba(15,61,46,0.5)] backdrop-blur-xl">
+        <div className="h-0.5 w-full bg-gradient-to-r from-forest via-moss to-lime" aria-hidden />
+        <div className="container-x flex h-[4.75rem] items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <Logo />
+            <span className="hidden h-6 w-px bg-line sm:block" aria-hidden />
+            <span className="hidden rounded-full border border-line bg-white/70 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-moss xl:inline-flex">
+              Checkout
+            </span>
+          </div>
+
+          <ol className="hidden items-center gap-1 md:flex" aria-label="Checkout progress">
+            {[
+              { label: "Request", state: "done" },
+              { label: "Payment", state: "current" },
+              { label: "Recycling", state: "next" },
+            ].map((step, i) => (
+              <li key={step.label} className="flex items-center gap-1">
+                <span
+                  className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide ${
+                    step.state === "current" ? "bg-forest text-cream" : step.state === "done" ? "text-moss" : "text-stone-400"
+                  }`}
+                >
+                  <span
+                    className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] ${
+                      step.state === "current" ? "bg-lime text-forest" : step.state === "done" ? "bg-moss text-white" : "bg-stone-200 text-stone-500"
+                    }`}
+                  >
+                    {step.state === "done" ? <Check className="h-2.5 w-2.5" /> : i + 1}
+                  </span>
+                  {step.label}
+                </span>
+                {i < 2 && <ChevronRight className="h-3 w-3 text-stone-300" aria-hidden />}
+              </li>
+            ))}
+          </ol>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href="mailto:support@ecocollect.com"
+              className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-semibold text-muted transition hover:bg-forest/5 hover:text-forest xl:flex"
+            >
+              Need help?
+            </a>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-wide text-emerald-700">
+              <ShieldCheck className="h-3.5 w-3.5" /> Secure checkout
+            </span>
+          </div>
         </div>
       </header>
 

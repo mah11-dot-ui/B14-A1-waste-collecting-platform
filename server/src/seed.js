@@ -212,6 +212,7 @@ async function seed() {
   ];
 
   let seq = 0;
+  const year = new Date().getFullYear();
   const requests = [];
   for (const [ago, status] of specs) {
     seq += 1;
@@ -246,7 +247,7 @@ async function seed() {
     const scheduled = ['SCHEDULED', 'COLLECTED', 'AWAITING_PAYMENT', 'PAID', 'COMPLETED'].includes(status);
 
     const request = await CollectionRequest.create({
-      requestNumber: `SWC-2026-${String(seq).padStart(6, '0')}`,
+      requestNumber: `SWC-${year}-${String(seq).padStart(6, '0')}`,
       customer: customer._id,
       categories: items,
       estimatedTotalWeight,
@@ -331,7 +332,7 @@ async function seed() {
     }
   }
 
-  await Counter.create({ _id: 'request-2026', seq });
+  await Counter.create({ _id: `request-${year}`, seq });
 
   console.log('🔔 Creating notifications...');
   const notifications = [];

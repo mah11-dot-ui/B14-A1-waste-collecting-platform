@@ -6,7 +6,7 @@ import { CheckCircle2, Leaf, PackageSearch, Recycle, Scale } from "lucide-react"
 import { api } from "@/lib/api";
 import type { CollectionRequest, Paginated, RecyclingCenter, RecyclingRecord } from "@/lib/types";
 import { BDT, cn, formatDate, kg } from "@/lib/utils";
-import { Alert, Button, EmptyState, Field, Input, Select, Skeleton, StatusBadge, Textarea } from "@/components/ui";
+import { Alert, Button, EmptyState, Field, Input, Select, Skeleton, StatusBadge } from "@/components/ui";
 
 interface RowForm {
   recyclable: string;
@@ -132,6 +132,7 @@ export default function OperatorRecyclingPage() {
 
   const processed = records.filter((r) => r.status === "PROCESSED").length;
   const allProcessed = detail ? processed >= detail.categories.length : false;
+  const processedPercent = detail && detail.categories.length ? Math.round((processed / detail.categories.length) * 100) : 0;
 
   return (
     <div>
@@ -201,7 +202,7 @@ export default function OperatorRecyclingPage() {
                   <p className="text-[11px] font-semibold text-moss">{processed}/{detail.categories.length} categories processed</p>
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-cream">
-                  <div className="h-full rounded-full bg-moss transition-all duration-500" style={{ width: `${(processed / detail.categories.length) * 100}%` }} />
+                  <div className="h-full rounded-full bg-moss transition-all duration-500" style={{ width: `${processedPercent}%` }} />
                 </div>
                 {detail.status === "PAID" && (
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

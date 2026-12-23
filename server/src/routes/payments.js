@@ -213,10 +213,17 @@ router.get(
  */
 router.post(
   '/verify/:transactionId',
+  requireAuth,
   asyncHandler(async (req, res) => {
     const { action = 'pay', method } = req.body || {};
+    if (!['pay', 'cancel', 'fail'].includes(action)) {
+      return res.status(400).json({ message: 'Invalid payment action.' });
+    }
     const payment = await Payment.findOne({ transactionId: req.params.transactionId }).select('+sessionToken');
     if (!payment) return res.status(404).json({ message: 'Payment session not found.' });
+    if (req.user.role !== 'ADMIN' && payment.customer.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'You do not have access to this payment.' });
+    }
     if (payment.provider === 'SSLCOMMERZ') {
       return res.status(400).json({ message: 'This payment is handled by SSLCommerz. Complete it on the gateway.' });
     }

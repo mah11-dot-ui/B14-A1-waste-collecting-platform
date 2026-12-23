@@ -42,8 +42,8 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      await register({ name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), password: form.password });
-      router.push("/dashboard");
+      const created = await register({ name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), password: form.password });
+      router.push(dashboardPathFor(created.role));
     } catch (err) {
       setMessage({ type: "error", text: err instanceof Error ? err.message : "Registration failed. Please try again." });
     } finally {

@@ -113,6 +113,7 @@ export default function RequestPickupPage() {
     const nextErrors: Record<string, string> = {};
     if (current === 1 && !items.length) nextErrors.categories = "Select at least one waste category to continue.";
     if (current === 2) {
+      if (!items.length) nextErrors.categories = "Select at least one waste category to continue.";
       items.forEach((item) => {
         const weight = Number(item.estimatedWeight);
         if (!item.estimatedWeight || !Number.isFinite(weight) || weight <= 0) nextErrors[item.categoryId] = "Enter an estimated weight greater than 0.";
@@ -142,6 +143,11 @@ export default function RequestPickupPage() {
   }
 
   async function submit() {
+    if (!items.length) {
+      setStep(1);
+      setErrors({ categories: "Select at least one waste category before submitting." });
+      return;
+    }
     setSubmitting(true);
     setSubmitError("");
     try {
@@ -379,7 +385,8 @@ export default function RequestPickupPage() {
                   {submitError && <Alert variant="error" className="mt-3">{submitError}</Alert>}
 
                   <div className="mt-4 overflow-hidden rounded-2xl border border-line">
-                    <table className="w-full text-left text-[12.5px]">
+                    <div className="overflow-x-auto">
+                    <table className="w-full min-w-[26rem] text-left text-[12.5px]">
                       <thead className="bg-cream text-[10px] uppercase tracking-wide text-muted">
                         <tr>
                           <th className="px-3.5 py-2.5 font-bold">Category</th>
@@ -405,6 +412,7 @@ export default function RequestPickupPage() {
                         </tr>
                       </tfoot>
                     </table>
+                    </div>
                   </div>
 
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">

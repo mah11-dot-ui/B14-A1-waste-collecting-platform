@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Bell, CheckCheck, ChevronDown, ExternalLink, LogOut, Mail, Menu, X } from "lucide-react";
+import { Bell, CheckCheck, ChevronDown, ExternalLink, LogOut, Mail, Menu, UserRound, X } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
 import type { AppNotification, Role } from "@/lib/types";
@@ -156,11 +156,6 @@ export function DashboardShell({ role, nav, children }: DashboardShellProps) {
   }, [loading, user, role, router]);
 
   useEffect(() => {
-    setMobileOpen(false);
-    setProfileOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) setProfileOpen(false);
     };
@@ -176,7 +171,7 @@ export function DashboardShell({ role, nav, children }: DashboardShellProps) {
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex h-[4.5rem] items-center justify-between px-5">
-        <Logo href={`${pathname.startsWith("/admin") ? "/admin/dashboard" : pathname.startsWith("/operator") ? "/operator/dashboard" : "/dashboard"}`} />
+        <Logo href={`${pathname.startsWith("/admin") ? "/admin/dashboard" : pathname.startsWith("/operator") ? "/operator/dashboard" : "/dashboard"}`} onClick={() => setMobileOpen(false)} />
         <button className="rounded-full p-1.5 text-muted hover:bg-forest/5 lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Close menu">
           <X className="h-4 w-4" />
         </button>
@@ -198,6 +193,7 @@ export function DashboardShell({ role, nav, children }: DashboardShellProps) {
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => setMobileOpen(false)}
               className={cn(
                 "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition",
                 active ? "bg-forest text-cream shadow-sm" : "text-ink/65 hover:bg-forest/5 hover:text-forest"
@@ -276,6 +272,13 @@ export function DashboardShell({ role, nav, children }: DashboardShellProps) {
                       <p className="truncate text-[11px] text-muted">{user.email}</p>
                     </div>
                     <div className="my-1 h-px bg-line" />
+                    <Link
+                      href={role === "CUSTOMER" ? "/dashboard/profile" : role === "ADMIN" ? "/admin/profile" : "/operator/profile"}
+                      onClick={() => setProfileOpen(false)}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-ink transition hover:bg-forest/5"
+                    >
+                      <UserRound className="h-3.5 w-3.5 text-moss" /> Profile
+                    </Link>
                     <button
                       onClick={() => {
                         logout();

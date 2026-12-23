@@ -97,6 +97,15 @@ export function toInputDate(value?: string | Date | null): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** Page numbers to show in a compact pagination control around the current page. */
+export function pageWindow(page: number, pages: number, size = 5): number[] {
+  if (pages <= size) return Array.from({ length: pages }, (_, i) => i + 1);
+  let start = Math.max(1, page - Math.floor(size / 2));
+  const end = Math.min(pages, start + size - 1);
+  start = Math.max(1, end - size + 1);
+  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+}
+
 /** Builds a steady 6-month window ending at the current month for charts. */
 export function lastMonths(count = 6): string[] {
   const months: string[] = [];

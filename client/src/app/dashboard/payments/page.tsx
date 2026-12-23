@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Eye, ReceiptText, Search, Wallet } from "lucide-react";
 import { api } from "@/lib/api";
 import type { CustomerStats, Paginated, Payment } from "@/lib/types";
-import { BDT, cn, formatDate } from "@/lib/utils";
+import { BDT, cn, formatDate, pageWindow } from "@/lib/utils";
 import { Alert, EmptyState, Input, Modal, PaymentBadge, Select, Skeleton } from "@/components/ui";
 
 const STATUSES = ["PENDING", "PAID", "FAILED", "CANCELLED"];
@@ -138,12 +138,12 @@ export default function PaymentsPage() {
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-[11px] text-muted">
                 <p>Page {data.page} of {data.pages} · {data.total} transactions</p>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   <button onClick={() => setPage((p) => Math.max(p - 1, 1))} disabled={data.page <= 1} className="flex h-8 items-center gap-1 rounded-full border border-line bg-white px-3 font-semibold disabled:opacity-40">
                     <ChevronLeft className="h-3.5 w-3.5" /> Prev
                   </button>
-                  {Array.from({ length: data.pages }).slice(0, 5).map((_, i) => (
-                    <button key={i} onClick={() => setPage(i + 1)} className={cn("h-8 w-8 rounded-full border text-[11px] font-bold", data.page === i + 1 ? "border-forest bg-forest text-cream" : "border-line bg-white")}>{i + 1}</button>
+                  {pageWindow(data.page, data.pages).map((n) => (
+                    <button key={n} onClick={() => setPage(n)} className={cn("h-8 w-8 rounded-full border text-[11px] font-bold", data.page === n ? "border-forest bg-forest text-cream" : "border-line bg-white")}>{n}</button>
                   ))}
                   <button onClick={() => setPage((p) => Math.min(p + 1, data.pages))} disabled={data.page >= data.pages} className="flex h-8 items-center gap-1 rounded-full border border-line bg-white px-3 font-semibold disabled:opacity-40">
                     Next <ChevronRight className="h-3.5 w-3.5" />

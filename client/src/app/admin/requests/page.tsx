@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, ClipboardList, Eye, Search } from "lucide-react";
+import { ArrowUpDown, ChevronLeft, ChevronRight, ClipboardList, Eye, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import type { CollectionRequest, Paginated, RequestStatus } from "@/lib/types";
-import { BDT, cn, formatDate, kg, STATUS_LABELS } from "@/lib/utils";
+import { BDT, cn, formatDate, kg, pageWindow, STATUS_LABELS } from "@/lib/utils";
 import { Alert, EmptyState, Input, PaymentBadge, Select, Skeleton, StatusBadge } from "@/components/ui";
 
 const STATUSES = Object.keys(STATUS_LABELS) as RequestStatus[];
@@ -16,6 +16,7 @@ export default function AdminRequestsPage() {
   const [debounced, setDebounced] = useState("");
   const [status, setStatus] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("");
+  const [sort, setSort] = useState<"desc" | "asc">("desc");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<Paginated<CollectionRequest> | null>(null);
   const [loading, setLoading] = useState(true);
@@ -33,7 +34,7 @@ export default function AdminRequestsPage() {
     let cancelled = false;
     setLoading(true);
     setError("");
-    const params = new URLSearchParams({ page: String(page), limit: "10", sort: "desc" });
+    const params = new URLSearchParams({ page: String(page), limit: "10", sort });
     if (debounced) params.set("search", debounced);
     if (status) params.set("status", status);
     if (paymentStatus) params.set("paymentStatus", paymentStatus);
@@ -45,7 +46,7 @@ export default function AdminRequestsPage() {
     return () => {
       cancelled = true;
     };
-  }, [debounced, status, paymentStatus, page]);
+  }, [debounced, status, paymentStatus, sort, page]);
 
   return (
     <div>
@@ -70,6 +71,13 @@ export default function AdminRequestsPage() {
               <option value="">All payments</option>
               {PAYMENT_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
             </Select>
+            <button
+              onClick={() => { setSort((s) => (s === "desc" ? "asc" : "desc")); setPage(1); }}
+              className="flex h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-[11px] font-semibold text-ink/70 transition hover:border-moss/40 hover:text-moss"
+              title="Toggle sort order by request date"
+            >
+              <ArrowUpDown className="h-3.5 w-3.5" /> {sort === "desc" ? "Newest" : "Oldest"}
+            </button>
           </div>
         </div>
 
@@ -137,10 +145,10 @@ export default function AdminRequestsPage() {
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-[11px] text-muted">
                 <p>Showing {data.items.length} of {data.total} requests · page {data.page} of {data.pages}</p>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   <button onClick={() => setPage((p) => Math.max(p - 1, 1))} disabled={data.page <= 1} className="flex h-8 items-center gap-1 rounded-full border border-line bg-white px-3 font-semibold disabled:opacity-40"><ChevronLeft className="h-3.5 w-3.5" /> Prev</button>
-                  {Array.from({ length: data.pages }).slice(0, 6).map((_, i) => (
-                    <button key={i} onClick={() => setPage(i + 1)} className={cn("h-8 w-8 rounded-full border text-[11px] font-bold", data.page === i + 1 ? "border-forest bg-forest text-cream" : "border-line bg-white")}>{i + 1}</button>
+                  {pageWindow(data.page, data.pages, 6).map((n) => (
+                    <button key={n} onClick={() => setPage(n)} className={cn("h-8 w-8 rounded-full border text-[11px] font-bold", data.page === n ? "border-forest bg-forest text-cream" : "border-line bg-white")}>{n}</button>
                   ))}
                   <button onClick={() => setPage((p) => Math.min(p + 1, data.pages))} disabled={data.page >= data.pages} className="flex h-8 items-center gap-1 rounded-full border border-line bg-white px-3 font-semibold disabled:opacity-40">Next <ChevronRight className="h-3.5 w-3.5" /></button>
                 </div>

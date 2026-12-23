@@ -94,6 +94,13 @@ router.post(
     if (!pickupAddress || !preferredDate || !preferredTimeSlot) {
       return res.status(400).json({ message: 'Pickup address, preferred date and time slot are required.' });
     }
+    const preferred = new Date(preferredDate);
+    if (Number.isNaN(preferred.getTime())) {
+      return res.status(400).json({ message: 'Enter a valid preferred pickup date.' });
+    }
+    if (preferred < new Date(new Date().toDateString())) {
+      return res.status(400).json({ message: 'The preferred pickup date cannot be in the past.' });
+    }
 
     const area = areaId ? await Area.findById(areaId) : null;
     if (!area || !area.active) {
@@ -191,7 +198,11 @@ router.patch(
     request.status = 'CANCELLED';
     request.cancelledAt = new Date();
     request.cancelReason = req.body?.reason || '';
+    if (request.paymentStatus === 'PENDING') request.paymentStatus = 'UNPAID';
     await request.save();
+
+    // A cancelled request must never be marked paid by an old payment session.
+    await Payment.updateMany({ request: request._id, status: 'PENDING' }, { status: 'CANCELLED' });
 
     await notify(request.customer, {
       title: 'Request cancelled',
@@ -230,11 +241,21 @@ router.patch(
     const operator = await User.findOne({ _id: operatorId, role: 'OPERATOR', status: 'ACTIVE' });
     if (!operator) return res.status(400).json({ message: 'Select an active operator.' });
 
-    const reassigned = Boolean(request.assignedOperator);
+    const previousOperator = request.assignedOperator;
+    const reassigned = Boolean(previousOperator);
     request.assignedOperator = operator._id;
     request.status = 'APPROVED';
     request.approvedAt = new Date();
     await request.save();
+
+    if (previousOperator && previousOperator.toString() !== operator._id.toString()) {
+      await notify(previousOperator, {
+        title: 'Request reassigned',
+        message: `Request ${request.requestNumber} was reassigned to another operator.`,
+        type: 'APPROVAL',
+        link: '/operator/requests',
+      });
+    }
 
     await notify(request.customer, {
       title: 'Request approved',
@@ -279,6 +300,14 @@ router.patch(
       type: 'REJECTION',
       link: `/dashboard/requests/${request._id}`,
     });
+    if (request.assignedOperator) {
+      await notify(request.assignedOperator, {
+        title: 'Assigned request rejected',
+        message: `Request ${request.requestNumber} was rejected by the administrator: ${reason}`,
+        type: 'REJECTION',
+        link: '/operator/requests',
+      });
+    }
 
     res.json({ message: 'Request rejected.', request });
   })

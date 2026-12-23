@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, clearToken, dashboardPathFor, getToken, setToken } from "./api";
+import { api, ApiError, clearToken, dashboardPathFor, getToken, setToken } from "./api";
 import type { User } from "./types";
 
 interface AuthContextValue {
@@ -30,9 +30,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const data = await api<{ user: User }>("/api/auth/me", { auth: true });
       setUser(data.user);
-    } catch {
-      clearToken();
-      setUser(null);
+    } catch (err) {
+      // Only drop the session when the server rejects it - a network hiccup
+      // should not log the user out.
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        clearToken();
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }

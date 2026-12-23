@@ -13,9 +13,9 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ dark = false, className, href = "/" }: { dark?: boolean; className?: string; href?: string }) {
+export function Logo({ dark = false, className, href = "/", onClick }: { dark?: boolean; className?: string; href?: string; onClick?: () => void }) {
   return (
-    <Link href={href} className={cn("group inline-flex items-center gap-2.5", className)}>
+    <Link href={href} onClick={onClick} className={cn("group inline-flex items-center gap-2.5", className)}>
       <LogoMark className="transition-transform duration-300 group-hover:-rotate-6" />
       <span className={cn("font-display text-[1.35rem] font-bold leading-none tracking-tight", dark ? "text-cream" : "text-ink")}>
         Eco<span className={dark ? "text-lime" : "text-moss"}>Collect</span>

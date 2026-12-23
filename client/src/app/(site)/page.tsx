@@ -53,7 +53,7 @@ function Hero({ pickupHref, stats }: { pickupHref: string; stats: PublicStats | 
             <Sparkles className="h-3.5 w-3.5" /> Smart waste collection &amp; recycling
           </span>
 
-          <h1 className="mt-6 font-display text-[2.7rem] font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl">
+          <h1 className="mt-6 font-display text-[2.3rem] font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-6xl">
             Give your waste
             <br />
             a <span className="relative inline-block text-moss">second life
@@ -81,9 +81,9 @@ function Hero({ pickupHref, stats }: { pickupHref: string; stats: PublicStats | 
 
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             {[
-              { value: stats ? `${stats.activeCategories}` : "6", label: "waste streams" },
-              { value: stats ? `${Math.round(stats.totalWaste).toLocaleString()}` : "1,200", label: "kg handled" },
-              { value: stats ? `${stats.activeAreas}` : "6", label: "service areas" },
+              { value: stats ? `${stats.activeCategories}` : "—", label: "waste streams" },
+              { value: stats ? `${Math.round(stats.totalWaste).toLocaleString()}` : "—", label: "kg handled" },
+              { value: stats ? `${stats.activeAreas}` : "—", label: "service areas" },
             ].map((item) => (
               <div key={item.label} className="flex items-baseline gap-2">
                 <span className="font-display text-2xl font-bold text-forest">{item.value}</span>
@@ -428,7 +428,7 @@ function Testimonials() {
 
 const FAQS = [
   { q: "How is the collection fee calculated?", a: "Each waste category has an admin-defined price per kilogram. Your request shows an estimate based on the weight you enter, and the final fee is calculated by the system from the actual weight the operator records after collection." },
-  { q: "Which areas do you serve?", a: "We currently operate in active service areas across Dhaka - Dhanmondi, Gulshan, Mirpur, Uttara and Mohammadpur - with more areas added by the admin over time. You can only request pickup from an active area." },
+  { q: "Which areas do you serve?", a: "We operate in the service areas managed by our admin team, and more are added over time. The pickup form only lists areas that are active right now, so you always see the current coverage when you request a pickup." },
   { q: "What happens after I submit a request?", a: "The admin reviews it, approves it and assigns an operator. The operator confirms a pickup schedule, collects and weighs your waste, and then you pay the final fee online. After payment, the operator records the recycling details and completes the request." },
   { q: "Can I cancel a request?", a: "Yes - while it is Requested, Approved or Scheduled. Once the operator starts collection you can no longer cancel it yourself, but you can contact support through the admin." },
   { q: "How do I know my waste was actually recycled?", a: "After processing, each category gets a recycling record with recyclable and non-recyclable weights plus the recycling center. You can see the full summary on the request details page in your dashboard." },
@@ -472,7 +472,7 @@ function Faq() {
   );
 }
 
-function CtaBand({ authenticated }: { authenticated: boolean }) {
+function CtaBand({ dashboardHref }: { dashboardHref: string | null }) {
   return (
     <section className="container-x pb-6 pt-14">
       <div className="grain relative overflow-hidden rounded-[2.5rem] bg-forest px-6 py-14 text-center text-cream sm:px-12">
@@ -486,8 +486,8 @@ function CtaBand({ authenticated }: { authenticated: boolean }) {
           Join EcoCollect today - book your first pickup and see exactly where your waste goes.
         </p>
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-          {authenticated ? (
-            <Link href="/dashboard" className={buttonClasses("secondary", "lg")}>Go to Dashboard <ArrowRight className="h-4 w-4" /></Link>
+          {dashboardHref ? (
+            <Link href={dashboardHref} className={buttonClasses("secondary", "lg")}>Go to Dashboard <ArrowRight className="h-4 w-4" /></Link>
           ) : (
             <>
               <Link href="/register" className={buttonClasses("secondary", "lg")}>Create an account <ArrowRight className="h-4 w-4" /></Link>
@@ -503,7 +503,7 @@ function CtaBand({ authenticated }: { authenticated: boolean }) {
 /* ---------------------------------- Page ----------------------------------- */
 
 export default function HomePage() {
-  const { user } = useAuth();
+  const { user, dashboardPath } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
   const [stats, setStats] = useState<PublicStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -532,7 +532,7 @@ export default function HomePage() {
     };
   }, [retryKey]);
 
-  const pickupHref = user ? (user.role === "CUSTOMER" ? "/dashboard/request-pickup" : "/dashboard") : "/register";
+  const pickupHref = user ? (user.role === "CUSTOMER" ? "/dashboard/request-pickup" : dashboardPath) : "/register";
 
   return (
     <>
@@ -543,7 +543,7 @@ export default function HomePage() {
       <Awareness />
       <Testimonials />
       <Faq />
-      <CtaBand authenticated={Boolean(user)} />
+      <CtaBand dashboardHref={user ? dashboardPath : null} />
     </>
   );
 }

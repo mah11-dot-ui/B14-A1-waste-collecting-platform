@@ -70,7 +70,7 @@ router.get(
     const requests = await CollectionRequest.find({ assignedOperator: operator._id })
       .sort({ createdAt: -1 })
       .limit(10)
-      .select('requestNumber status paymentStatus estimatedTotalWeight actualTotalWeight createdAt customer')
+      .select('requestNumber status paymentStatus estimatedTotalWeight actualTotalWeight estimatedFee finalFee createdAt customer')
       .populate('customer', 'name');
 
     res.json({ operator: operator.toPublic(), requests });

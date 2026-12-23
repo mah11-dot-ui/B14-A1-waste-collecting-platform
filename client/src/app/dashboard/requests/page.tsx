@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpDown, ChevronLeft, ChevronRight, Eye, PackageOpen, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import type { CollectionRequest, Paginated, RequestStatus } from "@/lib/types";
-import { BDT, cn, formatDate, kg, STATUS_LABELS } from "@/lib/utils";
+import { BDT, cn, formatDate, kg, pageWindow, STATUS_LABELS } from "@/lib/utils";
 import { Alert, EmptyState, Input, PaymentBadge, Select, Skeleton, StatusBadge } from "@/components/ui";
 
 const STATUSES = Object.keys(STATUS_LABELS) as RequestStatus[];
@@ -164,13 +164,13 @@ export default function MyRequestsPage() {
                 <p>
                   Showing <span className="font-semibold text-ink">{data.items.length}</span> of <span className="font-semibold text-ink">{data.total}</span> requests · page {data.page} of {data.pages}
                 </p>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   <button onClick={() => setPage((p) => Math.max(p - 1, 1))} disabled={data.page <= 1} className="flex h-8 items-center gap-1 rounded-full border border-line bg-white px-3 font-semibold transition hover:border-moss/40 disabled:opacity-40">
                     <ChevronLeft className="h-3.5 w-3.5" /> Prev
                   </button>
-                  {Array.from({ length: data.pages }).slice(0, 5).map((_, i) => (
-                    <button key={i} onClick={() => setPage(i + 1)} className={cn("h-8 w-8 rounded-full border text-[11px] font-bold transition", data.page === i + 1 ? "border-forest bg-forest text-cream" : "border-line bg-white hover:border-moss/40")}>
-                      {i + 1}
+                  {pageWindow(data.page, data.pages).map((n) => (
+                    <button key={n} onClick={() => setPage(n)} className={cn("h-8 w-8 rounded-full border text-[11px] font-bold transition", data.page === n ? "border-forest bg-forest text-cream" : "border-line bg-white hover:border-moss/40")}>
+                      {n}
                     </button>
                   ))}
                   <button onClick={() => setPage((p) => Math.min(p + 1, data.pages))} disabled={data.page >= data.pages} className="flex h-8 items-center gap-1 rounded-full border border-line bg-white px-3 font-semibold transition hover:border-moss/40 disabled:opacity-40">

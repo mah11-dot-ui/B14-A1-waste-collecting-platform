@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import type { Category } from "@/lib/types";
 import { Logo } from "@/components/brand";
 import { Year } from "@/components/year";
@@ -13,11 +14,7 @@ const quickLinks = [
   { href: "/about", label: "About Us" },
   { href: "/services", label: "Services" },
   { href: "/waste-categories", label: "Waste Categories" },
-  { href: "/login", label: "Login" },
-  { href: "/register", label: "Register" },
 ];
-
-const fallbackCategories = ["Plastic", "Paper", "Glass", "Metal", "Organic", "E-Waste"];
 
 function XIcon({ className }: { className?: string }) {
   return (
@@ -62,7 +59,11 @@ function YoutubeIcon({ className }: { className?: string }) {
 }
 
 export function Footer() {
-  const [categories, setCategories] = useState<string[]>(fallbackCategories);
+  const { user, dashboardPath } = useAuth();
+  const [categories, setCategories] = useState<string[]>([]);
+  const exploreLinks = user
+    ? [...quickLinks, { href: dashboardPath, label: "Dashboard" }]
+    : [...quickLinks, { href: "/login", label: "Login" }, { href: "/register", label: "Register" }];
 
   useEffect(() => {
     api<{ items: Category[] }>("/api/categories?active=true")
@@ -88,15 +89,17 @@ export function Footer() {
             </p>
             <div className="mt-6 flex items-center gap-2.5">
               {[
-                { icon: <FacebookIcon className="h-4 w-4" />, label: "Facebook" },
-                { icon: <InstagramIcon className="h-4 w-4" />, label: "Instagram" },
-                { icon: <XIcon className="h-3.5 w-3.5" />, label: "X" },
-                { icon: <LinkedinIcon className="h-4 w-4" />, label: "LinkedIn" },
-                { icon: <YoutubeIcon className="h-4 w-4" />, label: "YouTube" },
+                { icon: <FacebookIcon className="h-4 w-4" />, label: "Facebook", href: "https://facebook.com" },
+                { icon: <InstagramIcon className="h-4 w-4" />, label: "Instagram", href: "https://instagram.com" },
+                { icon: <XIcon className="h-3.5 w-3.5" />, label: "X", href: "https://x.com" },
+                { icon: <LinkedinIcon className="h-4 w-4" />, label: "LinkedIn", href: "https://linkedin.com" },
+                { icon: <YoutubeIcon className="h-4 w-4" />, label: "YouTube", href: "https://youtube.com" },
               ].map((social) => (
                 <a
                   key={social.label}
-                  href="#"
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
                   aria-label={social.label}
                   className="flex h-9 w-9 items-center justify-center rounded-full border border-cream/15 text-cream/70 transition hover:border-lime hover:bg-lime hover:text-forest"
                 >
@@ -110,7 +113,7 @@ export function Footer() {
           <div>
             <h4 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-lime">Explore</h4>
             <ul className="mt-4 space-y-2.5">
-              {quickLinks.map((link) => (
+              {exploreLinks.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="text-sm text-cream/65 transition hover:text-cream hover:underline underline-offset-4">
                     {link.label}
@@ -124,13 +127,21 @@ export function Footer() {
           <div>
             <h4 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-lime">Categories</h4>
             <ul className="mt-4 space-y-2.5">
-              {categories.map((name) => (
-                <li key={name}>
+              {categories.length === 0 ? (
+                <li>
                   <Link href="/waste-categories" className="text-sm text-cream/65 transition hover:text-cream hover:underline underline-offset-4">
-                    {name}
+                    All waste categories
                   </Link>
                 </li>
-              ))}
+              ) : (
+                categories.map((name) => (
+                  <li key={name}>
+                    <Link href="/waste-categories" className="text-sm text-cream/65 transition hover:text-cream hover:underline underline-offset-4">
+                      {name}
+                    </Link>
+                  </li>
+                ))
+              )}
             </ul>
           </div>
 

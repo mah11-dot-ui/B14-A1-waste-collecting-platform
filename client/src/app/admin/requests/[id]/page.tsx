@@ -20,7 +20,7 @@ import {
 import { api } from "@/lib/api";
 import type { CollectionRequest, Payment, RecyclingRecord, User } from "@/lib/types";
 import { BDT, formatDate, kg } from "@/lib/utils";
-import { Alert, Button, Field, Modal, PaymentBadge, Select, Skeleton, StatusBadge, Textarea } from "@/components/ui";
+import { Alert, Button, ConfirmDialog, Field, Modal, PaymentBadge, Select, Skeleton, StatusBadge, Textarea } from "@/components/ui";
 import { Panel } from "@/components/dashboard/widgets";
 import { StatusTimeline } from "@/components/dashboard/timeline";
 
@@ -42,6 +42,8 @@ export default function AdminRequestDetailPage() {
   const [operatorId, setOperatorId] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -77,6 +79,21 @@ export default function AdminRequestDetailPage() {
       setMessage({ type: "error", text: err instanceof Error ? err.message : "Could not approve the request." });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function cancelRequest() {
+    if (!data) return;
+    setCancelling(true);
+    try {
+      await api(`/api/requests/${data.request._id}/cancel`, { method: "PATCH", auth: true, body: { reason: "Cancelled by administrator before collection." } });
+      setCancelOpen(false);
+      setMessage({ type: "success", text: "Request cancelled. The customer and operator were notified." });
+      await load();
+    } catch (err) {
+      setMessage({ type: "error", text: err instanceof Error ? err.message : "Could not cancel the request." });
+    } finally {
+      setCancelling(false);
     }
   }
 
@@ -145,6 +162,11 @@ export default function AdminRequestDetailPage() {
                 <XCircle className="h-3.5 w-3.5" /> Reject
               </Button>
             )}
+            {request.status === "SCHEDULED" && (
+              <Button size="sm" variant="outline" className="h-9 border-rose-200 text-rose-600 hover:bg-rose-50" onClick={() => setCancelOpen(true)}>
+                <XCircle className="h-3.5 w-3.5" /> Cancel request
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -152,7 +174,7 @@ export default function AdminRequestDetailPage() {
       {message && <div className="mt-4"><Alert variant={message.type}>{message.text}</Alert></div>}
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.65fr_1fr]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Panel title="Waste details" description="Prices are snapshotted when the customer submits">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[30rem] text-left text-[12.5px]">
@@ -230,7 +252,7 @@ export default function AdminRequestDetailPage() {
           </Panel>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Panel title="Progress"><StatusTimeline request={request} /></Panel>
 
           <Panel title="Customer">
@@ -323,6 +345,16 @@ export default function AdminRequestDetailPage() {
         </Field>
         <p className="mt-3 text-[11px] text-muted">The customer will see this reason on their request and receive a notification.</p>
       </Modal>
+
+      <ConfirmDialog
+        open={cancelOpen}
+        onClose={() => setCancelOpen(false)}
+        onConfirm={cancelRequest}
+        loading={cancelling}
+        title={`Cancel ${request.requestNumber}?`}
+        description="The pickup has not been collected yet. The customer and the assigned operator will be notified."
+        confirmLabel="Cancel request"
+      />
     </div>
   );
 }

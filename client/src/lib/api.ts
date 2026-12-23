@@ -72,7 +72,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
 export function resolveImage(src?: string | null): string {
   if (!src) return "";
   if (/^https?:\/\//i.test(src) || src.startsWith("data:")) return src;
-  if (src.startsWith("/uploads")) return `${API_URL}${src}`;
+  if (src.startsWith("/uploads") || src.startsWith("/api/upload")) return `${API_URL}${src}`;
   return src;
 }
 

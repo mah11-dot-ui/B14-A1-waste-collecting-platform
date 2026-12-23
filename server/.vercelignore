@@ -1,7 +1,8 @@
 # Never upload local runtime data, dependencies or secrets
 .mongo-data
 node_modules
-uploads
+# uploads/categories contains the seeded category images served at /uploads -
+# keep them in the deployment. User uploads are stored in MongoDB.
 .env
 .env.local
 *.log

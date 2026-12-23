@@ -44,10 +44,11 @@ router.post(
   requireRole('ADMIN'),
   asyncHandler(async (req, res) => {
     const { name, description, image, pricePerKg, examples, active } = req.body || {};
-    if (!name || !description || !image || pricePerKg === undefined) {
+    const price = Number(pricePerKg);
+    if (!name || !description || !image || pricePerKg === undefined || pricePerKg === '') {
       return res.status(400).json({ message: 'Name, description, image and price per kg are required.' });
     }
-    if (Number(pricePerKg) < 0) return res.status(400).json({ message: 'Price per kg cannot be negative.' });
+    if (!Number.isFinite(price) || price < 0) return res.status(400).json({ message: 'Price per kg must be a valid non-negative number.' });
 
     const exists = await Category.findOne({ name: name.trim() });
     if (exists) return res.status(409).json({ message: 'A category with this name already exists.' });
@@ -57,7 +58,7 @@ router.post(
       slug: slugify(name),
       description,
       image,
-      pricePerKg: Number(pricePerKg),
+      pricePerKg: price,
       examples: Array.isArray(examples) ? examples.filter(Boolean) : [],
       active: active !== false,
       createdBy: req.user._id,
@@ -81,7 +82,11 @@ router.put(
     }
     if (description !== undefined) updates.description = description;
     if (image !== undefined) updates.image = image;
-    if (pricePerKg !== undefined) updates.pricePerKg = Number(pricePerKg);
+    if (pricePerKg !== undefined) {
+      const price = Number(pricePerKg);
+      if (!Number.isFinite(price) || price < 0) return res.status(400).json({ message: 'Price per kg must be a valid non-negative number.' });
+      updates.pricePerKg = price;
+    }
     if (examples !== undefined) updates.examples = (examples || []).filter(Boolean);
     if (active !== undefined) updates.active = Boolean(active);
 

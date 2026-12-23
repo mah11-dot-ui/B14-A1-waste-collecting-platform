@@ -1,35 +1,17 @@
-const path = require('path');
-const os = require('os');
-const fs = require('fs');
-const crypto = require('crypto');
 const express = require('express');
 const multer = require('multer');
+const Upload = require('../models/Upload');
 const { requireAuth } = require('../middleware/auth');
+const { asyncHandler, assertObjectId } = require('../utils/helpers');
 
 const router = express.Router();
 
-// Serverless platforms (e.g. Vercel) have a read-only project directory; only the OS temp dir is writable.
-const uploadDir = process.env.VERCEL
-  ? path.join(os.tmpdir(), 'uploads')
-  : path.join(__dirname, '..', '..', 'uploads');
-try {
-  fs.mkdirSync(uploadDir, { recursive: true });
-} catch (err) {
-  console.warn('Uploads directory is not writable:', err.message);
-}
-
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
-    cb(null, `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`);
-  },
-});
-
+// Keep files in memory and persist them in MongoDB: the filesystem is not
+// writable (or not persistent) on serverless deployments.
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (!ALLOWED.includes(file.mimetype)) {
@@ -41,8 +23,7 @@ const upload = multer({
 
 /**
  * POST /api/upload  (multipart field: "image")
- * Local disk storage for the demo. Swap the storage engine for Cloudinary
- * in production by setting CLOUDINARY_* env vars and replacing `storage`.
+ * Returns a stable URL served by GET /api/upload/file/:id.
  */
 router.post(
   '/',
@@ -53,10 +34,33 @@ router.post(
       next();
     });
   },
-  (req, res) => {
+  asyncHandler(async (req, res) => {
     if (!req.file) return res.status(400).json({ message: 'No image file uploaded.' });
-    res.status(201).json({ message: 'Image uploaded.', url: `/uploads/${req.file.filename}` });
-  }
+
+    const file = await Upload.create({
+      filename: req.file.originalname,
+      mimetype: req.file.mimetype,
+      size: req.file.size,
+      data: req.file.buffer,
+      uploadedBy: req.user._id,
+    });
+
+    res.status(201).json({ message: 'Image uploaded.', url: `/api/upload/file/${file._id}` });
+  })
+);
+
+/** GET /api/upload/file/:id - publicly serves a stored image. */
+router.get(
+  '/file/:id',
+  asyncHandler(async (req, res) => {
+    assertObjectId(req.params.id, 'image');
+    const file = await Upload.findById(req.params.id);
+    if (!file) return res.status(404).json({ message: 'Image not found.' });
+
+    res.set('Content-Type', file.mimetype);
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    res.send(file.data);
+  })
 );
 
 module.exports = router;

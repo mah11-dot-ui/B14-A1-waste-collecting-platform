@@ -109,7 +109,8 @@ export function GoogleButton({ onMessage, disabled }: { onMessage: (message: str
           text: "continue_with",
           size: "large",
           logo_alignment: "left",
-          width: 380,
+          // Google needs a pixel width; never exceed the space the form gives us.
+          width: Math.min(Math.max(buttonRef.current.clientWidth, 200), 380),
         });
       })
       .catch((err) => {
