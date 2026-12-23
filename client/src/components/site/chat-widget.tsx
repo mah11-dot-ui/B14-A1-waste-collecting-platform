@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bot, Leaf, Send, Sparkles, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { ChatMarkdown } from "@/components/site/chat-markdown";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -85,11 +86,11 @@ export function ChatWidget() {
               <div key={i} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
                 <div
                   className={cn(
-                    "max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed",
-                    m.role === "user" ? "rounded-br-md bg-forest text-cream" : "rounded-bl-md border border-line bg-white text-ink"
+                    "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed",
+                    m.role === "user" ? "whitespace-pre-line rounded-br-md bg-forest text-cream" : "rounded-bl-md border border-line bg-white text-ink"
                   )}
                 >
-                  {m.content}
+                  {m.role === "assistant" ? <ChatMarkdown content={m.content} /> : m.content}
                 </div>
               </div>
             ))}

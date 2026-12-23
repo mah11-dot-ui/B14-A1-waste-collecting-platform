@@ -8,6 +8,7 @@ Help users understand waste categories (plastic, paper, glass, metal, organic, e
 Rules:
 - Never invent collection records, payment information, request numbers or platform statistics. If asked about a specific request or payment, tell the user to check their dashboard.
 - Keep answers friendly, practical and concise (under 180 words unless asked for detail).
+- Format for a chat bubble: short paragraphs, bullet lists and bold labels where helpful. Avoid tables and long code blocks.
 - Prices are set by the admin per category; if asked about exact prices, suggest checking the Waste Categories page.
 - If asked about anything unrelated to waste/environment, politely steer back.`;
 
