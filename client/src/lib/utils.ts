@@ -4,11 +4,26 @@ export function cn(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
 }
 
-export const BDT = (value: number | null | undefined): string =>
-  `৳${Number(value ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+/** Readable amount: normal values keep full precision, absurd ones go exponential. */
+function formatAmount(value: number | null | undefined): string {
+  const n = Number(value ?? 0);
+  if (!Number.isFinite(n)) return "0";
+  if (Math.abs(n) >= 1e12) return n.toExponential(1).replace("e+", "e");
+  return n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
 
-export const kg = (value: number | null | undefined): string =>
-  `${Number(value ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })} kg`;
+export const BDT = (value: number | null | undefined): string => `৳${formatAmount(value)}`;
+
+export const kg = (value: number | null | undefined): string => `${formatAmount(value)} kg`;
+
+/** Short form for large marketing numbers, e.g. 1.2M / 18.4K. */
+export const compactNumber = (value: number | null | undefined): string => {
+  const n = Number(value ?? 0);
+  if (!Number.isFinite(n)) return "0";
+  // Compact notation still spells out absurd values; keep the UI readable.
+  if (Math.abs(n) >= 1e15) return n.toExponential(1).replace("e+", "e");
+  return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+};
 
 export function formatDate(value?: string | Date | null, withTime = false): string {
   if (!value) return "—";

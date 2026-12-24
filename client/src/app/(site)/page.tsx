@@ -23,7 +23,7 @@ import {
 import { api, resolveImage } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import type { Category } from "@/lib/types";
-import { BDT, categoryEmoji, cn } from "@/lib/utils";
+import { BDT, categoryEmoji, cn, compactNumber } from "@/lib/utils";
 import { buttonClasses, Skeleton } from "@/components/ui";
 import { Reveal } from "@/components/site/motion";
 
@@ -48,9 +48,9 @@ function Hero({ pickupHref, stats }: { pickupHref: string; stats: PublicStats | 
       <div className="pointer-events-none absolute -left-40 top-40 h-96 w-96 rounded-full bg-leaf/10 blur-3xl" />
 
       <div className="container-x relative grid items-center gap-14 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
-        <Reveal className="relative z-10">
-          <span className="inline-flex items-center gap-2 rounded-full border border-forest/10 bg-white/70 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-moss shadow-sm">
-            <Sparkles className="h-3.5 w-3.5" /> Smart waste collection &amp; recycling
+        <Reveal className="relative z-10 min-w-0">
+          <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-forest/10 bg-white/70 px-3.5 py-1.5 text-[10px] font-semibold uppercase leading-snug tracking-[0.14em] text-moss shadow-sm sm:text-[11px]">
+            <Sparkles className="h-3.5 w-3.5 shrink-0" /> Smart waste collection &amp; recycling
           </span>
 
           <h1 className="mt-6 font-display text-[2.3rem] font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-6xl">
@@ -82,11 +82,11 @@ function Hero({ pickupHref, stats }: { pickupHref: string; stats: PublicStats | 
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             {[
               { value: stats ? `${stats.activeCategories}` : "—", label: "waste streams" },
-              { value: stats ? `${Math.round(stats.totalWaste).toLocaleString()}` : "—", label: "kg handled" },
+              { value: stats ? compactNumber(stats.totalWaste) : "—", label: "kg handled" },
               { value: stats ? `${stats.activeAreas}` : "—", label: "service areas" },
             ].map((item) => (
-              <div key={item.label} className="flex items-baseline gap-2">
-                <span className="font-display text-2xl font-bold text-forest">{item.value}</span>
+              <div key={item.label} className="flex min-w-0 items-baseline gap-2">
+                <span className="min-w-0 break-words font-display text-2xl font-bold text-forest">{item.value}</span>
                 <span className="text-xs font-medium uppercase tracking-wide text-muted">{item.label}</span>
               </div>
             ))}
@@ -94,7 +94,7 @@ function Hero({ pickupHref, stats }: { pickupHref: string; stats: PublicStats | 
         </Reveal>
 
         {/* Illustration */}
-        <Reveal delay={0.15} className="relative mx-auto w-full max-w-[34rem] lg:max-w-none">
+        <Reveal delay={0.15} className="relative mx-auto w-full max-w-[34rem] min-w-0 lg:max-w-none">
           <div className="absolute inset-6 -rotate-3 rounded-[2.8rem] bg-lime/50" aria-hidden />
           <div className="grain relative overflow-hidden rounded-[2.5rem] border border-forest/10 bg-sand shadow-[0_30px_80px_-40px_rgba(15,61,46,0.5)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}

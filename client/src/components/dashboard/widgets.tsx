@@ -47,7 +47,7 @@ export function StatCard({
     <div className="min-w-0 rounded-3xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-30px_rgba(15,61,46,0.4)]">
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 break-words text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{label}</p>
-        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", TONES[tone])}>
+        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl max-[400px]:hidden", TONES[tone])}>
           <Icon className="h-4.5 w-4.5" />
         </span>
       </div>

@@ -136,16 +136,16 @@ export default function OperatorRequestsPage() {
                 {data.items.map((request) => (
                   <Link key={request._id} href={`/operator/requests/${request._id}`} className="block rounded-2xl border border-line p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-[13px] font-bold text-ink">{request.requestNumber}</p>
-                        <p className="text-[10.5px] text-muted">{request.customer?.name} · {formatDate(request.createdAt)}</p>
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-bold text-ink">{request.requestNumber}</p>
+                        <p className="truncate text-[10.5px] text-muted">{request.customer?.name} · {formatDate(request.createdAt)}</p>
                       </div>
                       <StatusBadge status={request.status} />
                     </div>
                     <p className="mt-2 flex items-center gap-1 text-[11px] text-muted"><MapPin className="h-3 w-3 text-moss" /> {request.pickupAddress}</p>
-                    <div className="mt-2 flex justify-between text-[11px]">
-                      <span className="text-muted">{kg(request.actualTotalWeight || request.estimatedTotalWeight)}</span>
-                      <span className="font-bold">{BDT(request.finalFee ?? request.estimatedFee)}</span>
+                    <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="min-w-0 break-words text-muted">{kg(request.actualTotalWeight || request.estimatedTotalWeight)}</span>
+                      <span className="min-w-0 break-words text-right font-bold">{BDT(request.finalFee ?? request.estimatedFee)}</span>
                     </div>
                   </Link>
                 ))}

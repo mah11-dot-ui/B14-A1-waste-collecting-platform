@@ -99,7 +99,9 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 border-b transition-all duration-300",
+        "sticky top-0 border-b transition-all duration-300",
+        // While the drawer is open it must sit above the floating chat button.
+        open ? "z-[90]" : "z-50",
         scrolled || open ? "border-line bg-cream/90 shadow-[0_10px_30px_-22px_rgba(15,61,46,0.4)] backdrop-blur-xl" : "border-transparent bg-cream/60 backdrop-blur-md"
       )}
     >

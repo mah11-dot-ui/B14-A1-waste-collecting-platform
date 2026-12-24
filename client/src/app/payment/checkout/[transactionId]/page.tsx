@@ -108,8 +108,8 @@ function CheckoutContent() {
             >
               Need help?
             </a>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-wide text-emerald-700">
-              <ShieldCheck className="h-3.5 w-3.5" /> Secure checkout
+            <span aria-label="Secure checkout" className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wide text-emerald-700 sm:px-3">
+              <ShieldCheck className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Secure checkout</span>
             </span>
           </div>
         </div>

@@ -129,15 +129,15 @@ export default function AdminRequestsPage() {
                 {data.items.map((request) => (
                   <Link key={request._id} href={`/admin/requests/${request._id}`} className="block rounded-2xl border border-line p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-[13px] font-bold text-ink">{request.requestNumber}</p>
-                        <p className="text-[10.5px] text-muted">{request.customer?.name} · {formatDate(request.createdAt)}</p>
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-bold text-ink">{request.requestNumber}</p>
+                        <p className="truncate text-[10.5px] text-muted">{request.customer?.name} · {formatDate(request.createdAt)}</p>
                       </div>
                       <StatusBadge status={request.status} />
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-muted">
-                      <span>{request.area?.name || request.city} · {request.assignedOperator?.name || "Unassigned"}</span>
-                      <span className="font-bold text-ink">{BDT(request.finalFee ?? request.estimatedFee)}</span>
+                    <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted">
+                      <span className="min-w-0 break-words">{request.area?.name || request.city} · {request.assignedOperator?.name || "Unassigned"}</span>
+                      <span className="min-w-0 break-words text-right font-bold text-ink">{BDT(request.finalFee ?? request.estimatedFee)}</span>
                     </div>
                   </Link>
                 ))}

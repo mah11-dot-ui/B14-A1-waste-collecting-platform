@@ -144,16 +144,16 @@ export default function MyRequestsPage() {
                 {data.items.map((request) => (
                   <Link key={request._id} href={`/dashboard/requests/${request._id}`} className="block rounded-2xl border border-line p-4 transition hover:border-moss/30">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-[13px] font-bold text-ink">{request.requestNumber}</p>
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-bold text-ink">{request.requestNumber}</p>
                         <p className="text-[10.5px] text-muted">{formatDate(request.createdAt)}</p>
                       </div>
                       <StatusBadge status={request.status} />
                     </div>
                     <p className="mt-2 text-[11.5px] text-muted">{request.categories.map((c) => c.name).join(", ")}</p>
-                    <div className="mt-2.5 flex items-center justify-between text-[11px]">
-                      <span className="text-muted">{kg(request.actualTotalWeight || request.estimatedTotalWeight)}</span>
-                      <span className="font-bold text-ink">{BDT(request.finalFee ?? request.estimatedFee)}</span>
+                    <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="min-w-0 break-words text-muted">{kg(request.actualTotalWeight || request.estimatedTotalWeight)}</span>
+                      <span className="min-w-0 break-words text-right font-bold text-ink">{BDT(request.finalFee ?? request.estimatedFee)}</span>
                     </div>
                   </Link>
                 ))}

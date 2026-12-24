@@ -96,7 +96,7 @@ function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-white shadow-xl">
+        <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-white shadow-xl max-sm:fixed max-sm:inset-x-4 max-sm:top-[4.5rem] max-sm:mt-0 max-sm:w-auto">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className="text-sm font-bold text-ink">Notifications</p>
             {unread > 0 && (
@@ -295,10 +295,10 @@ export function DashboardShell({ role, nav, children }: DashboardShellProps) {
           </div>
         </header>
 
-        <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="px-4 pb-24 pt-6 sm:px-6 sm:py-6 lg:px-8 lg:py-8">{children}</main>
       </div>
 
-      <ChatWidget />
+      {!mobileOpen && <ChatWidget />}
     </div>
   );
 }

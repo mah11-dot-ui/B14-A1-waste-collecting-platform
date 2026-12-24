@@ -172,7 +172,7 @@ export function Footer() {
       </div>
 
       <div className="relative border-t border-cream/10">
-        <div className="container-x flex flex-col items-center justify-between gap-3 py-5 text-xs text-cream/50 sm:flex-row">
+        <div className="container-x flex flex-col items-center justify-between gap-3 pb-24 pt-5 text-xs text-cream/50 sm:flex-row sm:py-5">
           <p>© <Year /> EcoCollect. All rights reserved.</p>
           <div className="flex items-center gap-5">
             <Link href="/privacy" className="transition hover:text-cream">Privacy Policy</Link>

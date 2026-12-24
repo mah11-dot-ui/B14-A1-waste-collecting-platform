@@ -206,9 +206,9 @@ export default function AdminOperatorsPage() {
                   <p className="flex items-center gap-1.5"><Phone className="h-3 w-3 shrink-0" /> {operator.phone || "No phone"}</p>
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-1.5 border-t border-line pt-2.5 text-center">
-                  <div><p className="font-display text-sm font-bold text-ink">{operator.stats.total}</p><p className="text-[9px] uppercase tracking-wide text-muted">Assigned</p></div>
-                  <div><p className="font-display text-sm font-bold text-moss">{operator.stats.completed}</p><p className="text-[9px] uppercase tracking-wide text-muted">Completed</p></div>
-                  <div><p className="font-display text-sm font-bold text-clay">{kg(operator.stats.collectedWeight)}</p><p className="text-[9px] uppercase tracking-wide text-muted">Collected</p></div>
+                  <div className="min-w-0"><p className="break-words font-display text-sm font-bold text-ink">{operator.stats.total}</p><p className="text-[9px] uppercase tracking-wide text-muted">Assigned</p></div>
+                  <div className="min-w-0"><p className="break-words font-display text-sm font-bold text-moss">{operator.stats.completed}</p><p className="text-[9px] uppercase tracking-wide text-muted">Completed</p></div>
+                  <div className="min-w-0"><p className="break-words font-display text-sm font-bold text-clay">{kg(operator.stats.collectedWeight)}</p><p className="text-[9px] uppercase tracking-wide text-muted">Collected</p></div>
                 </div>
               </div>
             ))}
@@ -304,9 +304,9 @@ export default function AdminOperatorsPage() {
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-3 text-center">
-                <div><p className="font-display text-base font-bold text-ink">{viewing?.stats.total}</p><p className="text-[9px] uppercase tracking-wide text-muted">Assigned</p></div>
-                <div><p className="font-display text-base font-bold text-moss">{viewing?.stats.completed}</p><p className="text-[9px] uppercase tracking-wide text-muted">Completed</p></div>
-                <div><p className="font-display text-base font-bold text-clay">{kg(viewing?.stats.collectedWeight)}</p><p className="text-[9px] uppercase tracking-wide text-muted">Collected</p></div>
+                <div className="min-w-0"><p className="break-words font-display text-base font-bold text-ink">{viewing?.stats.total}</p><p className="text-[9px] uppercase tracking-wide text-muted">Assigned</p></div>
+                <div className="min-w-0"><p className="break-words font-display text-base font-bold text-moss">{viewing?.stats.completed}</p><p className="text-[9px] uppercase tracking-wide text-muted">Completed</p></div>
+                <div className="min-w-0"><p className="break-words font-display text-base font-bold text-clay">{kg(viewing?.stats.collectedWeight)}</p><p className="text-[9px] uppercase tracking-wide text-muted">Collected</p></div>
               </div>
             </div>
 

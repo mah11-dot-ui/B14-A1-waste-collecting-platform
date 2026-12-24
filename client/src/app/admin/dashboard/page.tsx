@@ -93,9 +93,9 @@ export default function AdminDashboardPage() {
                   <li key={`${area.area}-${area.city}`} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
                     <MapPin className="h-3.5 w-3.5 shrink-0 text-moss" />
                     <div className="min-w-0 flex-1">
-                      <div className="flex justify-between gap-2 text-[11.5px]">
-                        <span className="truncate font-semibold text-ink">{area.area} <span className="font-normal text-muted">· {area.city}</span></span>
-                        <span className="shrink-0 text-muted">{area.requests} req · {kg(area.weight)}</span>
+                      <div className="flex items-start justify-between gap-2 text-[11.5px]">
+                        <span className="min-w-0 truncate font-semibold text-ink">{area.area} <span className="font-normal text-muted">· {area.city}</span></span>
+                        <span className="min-w-0 break-words text-right text-muted">{area.requests} req · {kg(area.weight)}</span>
                       </div>
                       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-cream">
                         <div className="h-full rounded-full bg-lime" style={{ width: `${(area.requests / max) * 100}%` }} />
@@ -120,7 +120,7 @@ export default function AdminDashboardPage() {
                   <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${i === 0 ? "bg-forest text-lime" : "bg-lime-soft text-forest"}`}><Package className="h-4 w-4" /></span>
                   <p className="mt-2.5 truncate text-[11.5px] font-bold text-ink">{center.center}</p>
                   <p className="mt-0.5 text-[10.5px] text-muted">{center.records} records</p>
-                  <p className="mt-1 font-display text-sm font-bold text-moss">{kg(center.recyclable)}</p>
+                  <p className="mt-1 break-words font-display text-sm font-bold text-moss">{kg(center.recyclable)}</p>
                 </div>
               ))}
             </div>
